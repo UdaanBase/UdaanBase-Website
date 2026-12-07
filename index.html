@@ -29,6 +29,17 @@
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Supabase client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Public browser credentials. Database access is protected by Supabase RLS.
+    const UDAANBASE_SUPABASE_URL = "https://ireaouwbcfncdrvzsfmh.supabase.co";
+    const UDAANBASE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4GbRbdxk58kSoBxgUvR5xg_Mp2Yi_Mv";
+    window.ubSupabase = window.supabase.createClient(
+      UDAANBASE_SUPABASE_URL,
+      UDAANBASE_SUPABASE_PUBLISHABLE_KEY
+    );
+  </script>
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -638,7 +649,7 @@ Please guide me regarding the order process.`;
       const [selectedPlanSlug, setSelectedPlanSlug] = useState(READY_MADE_PLANS[0].slug);
       const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-      // Live CMS State (Saved automatically in browser storage for instant persistence)
+      // Live CMS State (initial browser fallback; Supabase is the shared source of truth)
       const [packagesList, setPackagesList] = useState(() => {
         try {
           const saved = localStorage.getItem("ub_packagesList");
@@ -679,6 +690,7 @@ Please guide me regarding the order process.`;
       // Admin Panel State
       const [adminAuthenticated, setAdminAuthenticated] = useState(false);
       const [adminPasswordInput, setAdminPasswordInput] = useState("");
+      const [adminEmailInput, setAdminEmailInput] = useState("");
       const [adminLoginError, setAdminLoginError] = useState("");
       const [adminActiveTab, setAdminActiveTab] = useState("packages");
       const [adminToast, setAdminToast] = useState("");
@@ -733,47 +745,79 @@ Please guide me regarding the order process.`;
         setTimeout(() => setAdminToast(""), 4000);
       };
 
-      const handleImageFileUpload = (file, callback) => {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const maxDim = 900;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
-            }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            callback(canvas.toDataURL("image/jpeg", 0.78));
-          };
-          img.src = ev.target.result;
+      // Load centrally stored website content and restore any valid admin session.
+      useEffect(() => {
+        let alive = true;
+        const loadWebsiteContent = async () => {
+          const { data, error } = await window.ubSupabase
+            .from("site_content")
+            .select("value")
+            .eq("key", "website")
+            .maybeSingle();
+          if (!alive) return;
+          if (error) {
+            console.error("UdaanBase content load error:", error.message);
+            return;
+          }
+          const v = data?.value;
+          if (v && typeof v === "object") {
+            if (Array.isArray(v.packagesList)) setPackagesList(v.packagesList);
+            if (Array.isArray(v.couponsList)) setCouponsList(v.couponsList);
+            if (Array.isArray(v.readyMadeList)) setReadyMadeList(v.readyMadeList);
+            if (Array.isArray(v.portfolioItems)) setPortfolioItems(v.portfolioItems);
+            if (Array.isArray(v.reviewsList)) setReviewsList(v.reviewsList);
+            if (v.siteImages && typeof v.siteImages === "object") setSiteImages(v.siteImages);
+          }
         };
-        reader.readAsDataURL(file);
+        const verifySession = async () => {
+          const { data } = await window.ubSupabase.auth.getSession();
+          if (!alive || !data?.session?.user) return;
+          const { data: adminRow, error } = await window.ubSupabase
+            .from("admin_users").select("user_id").eq("user_id", data.session.user.id).maybeSingle();
+          if (alive && !error && adminRow) setAdminAuthenticated(true);
+        };
+        loadWebsiteContent();
+        verifySession();
+        return () => { alive = false; };
+      }, []);
+
+      const handleImageFileUpload = async (file, callback) => {
+        if (!file) return;
+        if (!file.type?.startsWith("image/")) {
+          showAdminNotification("Please select a valid image file.");
+          return;
+        }
+        if (file.size > 8 * 1024 * 1024) {
+          showAdminNotification("Image size must be 8 MB or less.");
+          return;
+        }
+        try {
+          const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+          const filePath = `website/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${ext}`;
+          const { error } = await window.ubSupabase.storage.from("website-media").upload(filePath, file, {
+            cacheControl: "3600", upsert: false, contentType: file.type
+          });
+          if (error) throw error;
+          const { data } = window.ubSupabase.storage.from("website-media").getPublicUrl(filePath);
+          callback(data.publicUrl);
+          showAdminNotification("Image uploaded. Click Save & Publish Live to publish it.");
+        } catch (err) {
+          console.error("Image upload error:", err);
+          showAdminNotification(`Image upload failed: ${err.message || "Please check Storage policies."}`);
+        }
       };
 
-      const handleSaveAllAdminChanges = () => {
+      const handleSaveAllAdminChanges = async () => {
         try {
-          localStorage.setItem("ub_packagesList", JSON.stringify(packagesList));
-          localStorage.setItem("ub_couponsList", JSON.stringify(couponsList));
-          localStorage.setItem("ub_readyMadeList", JSON.stringify(readyMadeList));
-          localStorage.setItem("ub_portfolioItems", JSON.stringify(portfolioItems));
-          localStorage.setItem("ub_reviewsList", JSON.stringify(reviewsList));
-          localStorage.setItem("ub_siteImages", JSON.stringify(siteImages));
-          showAdminNotification("All changes saved and published live on the website!");
+          const content = { packagesList, couponsList, readyMadeList, portfolioItems, reviewsList, siteImages };
+          const { error } = await window.ubSupabase.from("site_content").upsert({
+            key: "website", value: content, updated_at: new Date().toISOString()
+          }, { onConflict: "key" });
+          if (error) throw error;
+          showAdminNotification("Saved successfully! Changes are now live for all visitors.");
         } catch (err) {
-          showAdminNotification("Changes updated on live page!");
+          console.error("Website save error:", err);
+          showAdminNotification(`Save failed: ${err.message || "Please check admin access and RLS policies."}`);
         }
       };
 
@@ -1910,12 +1954,22 @@ Please guide me regarding the order process.`;
 
       // CONTACT SECTION
       const renderContactSection = (isStandalonePage = false) => {
-        const handleContactSubmit = (e) => {
+        const handleContactSubmit = async (e) => {
           e.preventDefault();
           setContactError("");
           if (!contactForm.name.trim() || !contactForm.message.trim()) {
             setContactError("Please enter your name and message before sending via WhatsApp.");
             return;
+          }
+          try {
+            const { error } = await window.ubSupabase.from("inquiries").insert({
+              name: contactForm.name.trim(),
+              phone: contactForm.phone.trim() || null,
+              message: contactForm.message.trim()
+            });
+            if (error) console.error("Enquiry save error:", error.message);
+          } catch (err) {
+            console.error("Enquiry save error:", err);
           }
           const msg = `Hello UdaanBase!\n\nName: ${contactForm.name.trim()}\nPhone: ${contactForm.phone.trim() || "Not provided"}\nMessage: ${contactForm.message.trim()}`;
           window.open(`${BRAND_CONFIG.contact.whatsappUrl}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
@@ -2103,16 +2157,27 @@ Please guide me regarding the order process.`;
         </section>
       );
 
-      // ADMIN PANEL PAGE (Password: Udaan@2027)
+      // ADMIN PANEL PAGE (Supabase email/password authentication)
       const renderAdminPanelPage = () => {
-        const handleAdminLogin = (e) => {
+        const handleAdminLogin = async (e) => {
           e.preventDefault();
-          if (false) { // Legacy client-side login disabled; Supabase Authentication will be added next.
+          setAdminLoginError("");
+          try {
+            const { data, error } = await window.ubSupabase.auth.signInWithPassword({
+              email: adminEmailInput.trim(), password: adminPasswordInput
+            });
+            if (error) throw error;
+            const { data: adminRow, error: adminError } = await window.ubSupabase
+              .from("admin_users").select("user_id").eq("user_id", data.user.id).maybeSingle();
+            if (adminError || !adminRow) {
+              await window.ubSupabase.auth.signOut();
+              throw new Error("This account is not authorized as a UdaanBase admin.");
+            }
             setAdminAuthenticated(true);
             setAdminLoginError("");
             setAdminPasswordInput("");
-          } else {
-            setAdminLoginError("Incorrect password. Please enter the valid UdaanBase Admin password.");
+          } catch (err) {
+            setAdminLoginError(err.message || "Login failed. Please check your email and password.");
           }
         };
 
@@ -2135,11 +2200,24 @@ Please guide me regarding the order process.`;
                     </div>
                   )}
                   <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">Admin Email</label>
+                    <input
+                      type="email"
+                      required
+                      autoComplete="username"
+                      placeholder="Your Supabase admin email"
+                      value={adminEmailInput}
+                      onChange={(e) => setAdminEmailInput(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                    />
+                  </div>
+                  <div>
                     <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">Admin Password</label>
                     <input
                       type="password"
                       required
-                      placeholder="Enter password"
+                      autoComplete="current-password"
+                      placeholder="Enter your Supabase password"
                       value={adminPasswordInput}
                       onChange={(e) => setAdminPasswordInput(e.target.value)}
                       className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
@@ -2177,7 +2255,7 @@ Please guide me regarding the order process.`;
                   </button>
                   <button
                     type="button"
-                    onClick={() => setAdminAuthenticated(false)}
+                    onClick={async () => { await window.ubSupabase.auth.signOut(); setAdminAuthenticated(false); }}
                     className="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs inline-flex items-center gap-1.5"
                   >
                     <LucideIcon name="log-out" className="w-4 h-4" />

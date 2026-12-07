@@ -1,0 +1,3359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UdaanBase — Strong Base. Limitless Udaan | House Planning & 3D Elevations</title>
+  <meta name="description" content="UdaanBase offers affordable, Vastu-conscious 2D floor plans, 3D front elevations, structural drawings, and ready-made house plans across India." />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- React, ReactDOM & Babel Standalone (Runs JSX directly inside index.html) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-[#F5F8FF] text-[#071B3A] antialiased selection:bg-[#1769D2] selection:text-white">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // ========================================================================
+    // UNIVERSAL LUCIDE ICON ADAPTER FOR STANDALONE HTML
+    // ========================================================================
+    function LucideIcon({ name, className = "w-5 h-5" }) {
+      const ref = useRef(null);
+      useEffect(() => {
+        if (!ref.current || !window.lucide) return;
+        ref.current.innerHTML = `<i data-lucide="${name}" class="${className}"></i>`;
+        window.lucide.createIcons({ root: ref.current });
+      }, [name, className]);
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0" />;
+    }
+
+    // ========================================================================
+    // 0. MOTION & ANIMATION ENGINE (Lightweight, GPU-Accelerated & Accessible)
+    // ========================================================================
+    function MotionReveal({ children, delay = 0, direction = "up", className = "" }) {
+      const [isVisible, setIsVisible] = useState(false);
+      const ref = useRef(null);
+
+      useEffect(() => {
+        const prefersReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced) {
+          setIsVisible(true);
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) {
+              setIsVisible(true);
+              observer.disconnect();
+            }
+          },
+          { threshold: 0.08, rootMargin: "0px 0px -20px 0px" }
+        );
+
+        if (ref.current) observer.observe(ref.current);
+        return () => observer.disconnect();
+      }, []);
+
+      const initialTransforms = {
+        up: "translate-y-6",
+        down: "-translate-y-6",
+        left: "translate-x-6",
+        right: "-translate-x-6",
+        scale: "scale-95"
+      };
+
+      return (
+        <div
+          ref={ref}
+          style={{ transitionDelay: `${delay}ms` }}
+          className={`transition-all duration-700 ease-out ${
+            isVisible
+              ? "opacity-100 translate-y-0 translate-x-0 scale-100"
+              : `opacity-0 ${initialTransforms[direction] || "translate-y-6"}`
+          } ${className}`}
+        >
+          {children}
+        </div>
+      );
+    }
+
+    function AnimatedPrice({ value, prefix = "₹" }) {
+      const [displayValue, setDisplayValue] = useState(value);
+
+      useEffect(() => {
+        let frameId;
+        const startVal = displayValue;
+        const endVal = value;
+        if (startVal === endVal) return;
+
+        const duration = 260;
+        const startTime = performance.now();
+
+        const tick = (now) => {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.round(startVal + (endVal - startVal) * eased);
+          setDisplayValue(current);
+          if (progress < 1) {
+            frameId = requestAnimationFrame(tick);
+          }
+        };
+
+        frameId = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(frameId);
+      }, [value]);
+
+      return <span>{prefix}{displayValue.toLocaleString('en-IN')}</span>;
+    }
+
+    // ========================================================================
+    // 1. CENTRALIZED CONFIGURATION, PRICING, COUPONS & DATA
+    // ========================================================================
+    const BRAND_CONFIG = {
+      name: "UdaanBase",
+      tagline: "Strong Base. Limitless Udaan",
+      contact: {
+        whatsappNumber: "917061570522",
+        whatsappDisplay: "+91 7061570522",
+        whatsappUrl: "https://wa.me/917061570522",
+        email: "udaanbase@gmail.com",
+        instagramHandle: "@udaanbase",
+        facebookHandle: "@udaanbase",
+        youtubeChannel: "Civilian Himmu"
+      },
+      coFounders: [
+        { name: "Himanshu Kumar", role: "Co-founder" },
+        { name: "Rupali Kumari", role: "Co-founder" }
+      ]
+    };
+
+    const PACKAGES_DATA = [
+      {
+        id: "basic-2d",
+        name: "Basic 2D Plan (Only Naksha)",
+        rate: 2,
+        minPrice: 999,
+        maxPrice: 1999,
+        delivery: "Up to 2 days",
+        badge: "Best Value • Only Naksha",
+        popular: true,
+        description: "Essential Vastu-conscious 2D floor layout with accurate room arrangements and dimensions.",
+        features: [
+          "Complete 2D Floor Layout",
+          "Room Arrangement & Furniture Placement",
+          "Accurate Wall & Room Dimensions",
+          "Vastu-Conscious Planning",
+          "First 2 Revisions Free"
+        ]
+      },
+      {
+        id: "3d-design",
+        name: "3D Design Package",
+        rate: 4,
+        minPrice: 1999,
+        maxPrice: 3999,
+        delivery: "Up to 5 days",
+        badge: "2D + 3D Elevation",
+        popular: false,
+        description: "Modern exterior 3D front elevation paired with your complete 2D floor plan.",
+        features: [
+          "Modern 3D Front Elevation Render",
+          "Complete 2D Floor Plan Included",
+          "Exterior Material & Color Concept",
+          "Vastu-Conscious Planning",
+          "First 2 Revisions Free"
+        ]
+      },
+      {
+        id: "complete-structural",
+        name: "Complete Structural Package",
+        rate: 5,
+        minPrice: 2499,
+        maxPrice: 4999,
+        delivery: "Up to 7 days",
+        badge: "All-In-One Structural",
+        popular: false,
+        description: "Comprehensive structural drawings along with 2D floor planning and 3D front elevation.",
+        features: [
+          "Complete Structural Drawing Set",
+          "2D Floor Plan Included",
+          "3D Front Elevation Included",
+          "Column, Footing & Beam Layout",
+          "First 2 Revisions Free"
+        ]
+      }
+    ];
+
+    const COUPONS_CONFIG = [];
+
+    const READY_MADE_PLANS = [
+      {
+        id: "UB-RM-001",
+        slug: "ub-rm-001-east-facing-3bhk-compact",
+        name: "Modern 3BHK Compact Residence",
+        description: "Practical East-facing layout featuring spacious living area, master suite, kitchen with utility, and dedicated car parking.",
+        plotLength: 40,
+        plotWidth: 25,
+        facing: "East",
+        floors: "Ground Floor",
+        price2D: 799,
+        price2D3D: 1499,
+        priceComplete: 1999,
+        available: true,
+        featured: true,
+        visualTheme: "modern-warm",
+        image2D: "",
+        image3D: ""
+      },
+      {
+        id: "UB-RM-002",
+        slug: "ub-rm-002-north-facing-duplex-villa",
+        name: "North-Facing Contemporary Duplex",
+        description: "Vastu-aligned duplex residence with double-height living lounge, balcony sit-out, and balanced natural ventilation.",
+        plotLength: 45,
+        plotWidth: 30,
+        facing: "North",
+        floors: "G+1",
+        price2D: 999,
+        price2D3D: 1899,
+        priceComplete: 2499,
+        available: true,
+        featured: true,
+        visualTheme: "royal-contemporary",
+        image2D: "",
+        image3D: ""
+      },
+      {
+        id: "UB-RM-003",
+        slug: "ub-rm-003-west-facing-2bhk-smart",
+        name: "Smart 2BHK Family Home",
+        description: "Efficient 2BHK residential plan designed for narrow urban plots with zero wasted corridor space.",
+        plotLength: 35,
+        plotWidth: 20,
+        facing: "West",
+        floors: "Ground Floor",
+        price2D: 699,
+        price2D3D: 1299,
+        priceComplete: 1799,
+        available: true,
+        featured: true,
+        visualTheme: "minimal-slate",
+        image2D: "",
+        image3D: ""
+      },
+      {
+        id: "UB-RM-004",
+        slug: "ub-rm-004-east-facing-g1-elegance",
+        name: "East-Facing G+1 Urban Villa",
+        description: "Elegant two-storey elevation with spacious bedrooms, pooja corner, and front porch.",
+        plotLength: 50,
+        plotWidth: 30,
+        facing: "East",
+        floors: "G+1",
+        price2D: 1099,
+        price2D3D: 1999,
+        priceComplete: 2699,
+        available: true,
+        featured: true,
+        visualTheme: "modern-warm",
+        image2D: "",
+        image3D: ""
+      },
+      {
+        id: "UB-RM-005",
+        slug: "ub-rm-005-south-facing-vastu-home",
+        name: "South-Facing Vastu-Balanced 3BHK",
+        description: "Thoughtfully oriented South-facing layout maximizing daylight and cross-ventilation.",
+        plotLength: 40,
+        plotWidth: 30,
+        facing: "South",
+        floors: "Ground Floor",
+        price2D: 849,
+        price2D3D: 1599,
+        priceComplete: 2149,
+        available: true,
+        featured: false,
+        visualTheme: "royal-contemporary",
+        image2D: "",
+        image3D: ""
+      },
+      {
+        id: "UB-RM-006",
+        slug: "ub-rm-006-north-facing-compact-2bhk",
+        name: "North-Facing Cozy 2BHK Plan",
+        description: "Budget-friendly North-facing single-storey home with welcoming verandah and modular kitchen layout.",
+        plotLength: 30,
+        plotWidth: 25,
+        facing: "North",
+        floors: "Ground Floor",
+        price2D: 699,
+        price2D3D: 1299,
+        priceComplete: 1799,
+        available: true,
+        featured: false,
+        visualTheme: "minimal-slate",
+        image2D: "",
+        image3D: ""
+      },
+      {
+        id: "UB-RM-007",
+        slug: "ub-rm-007-east-facing-4bhk-spacious",
+        name: "Spacious 4BHK Executive Residence",
+        description: "Generous multi-generational floor plan with guest suite, family lounge, and modern facade.",
+        plotLength: 55,
+        plotWidth: 35,
+        facing: "East",
+        floors: "G+1",
+        price2D: 1299,
+        price2D3D: 2299,
+        priceComplete: 2999,
+        available: true,
+        featured: false,
+        visualTheme: "modern-warm",
+        image2D: "",
+        image3D: ""
+      },
+      {
+        id: "UB-RM-008",
+        slug: "ub-rm-008-west-facing-g1-modern",
+        name: "West-Facing Modern G+1 House",
+        description: "Contemporary facade with sun-shading louvers, spacious dining hall, and terrace garden access.",
+        plotLength: 42,
+        plotWidth: 28,
+        facing: "West",
+        floors: "G+1",
+        price2D: 949,
+        price2D3D: 1799,
+        priceComplete: 2399,
+        available: true,
+        featured: false,
+        visualTheme: "royal-contemporary",
+        image2D: "",
+        image3D: ""
+      },
+      {
+        id: "UB-RM-009",
+        slug: "ub-rm-009-north-facing-3bhk-parking",
+        name: "North-Facing 3BHK with Car Porch",
+        description: "Clean single-level 3BHK layout featuring covered porch, open kitchen-dining, and utility wash area.",
+        plotLength: 45,
+        plotWidth: 25,
+        facing: "North",
+        floors: "Ground Floor",
+        price2D: 849,
+        price2D3D: 1599,
+        priceComplete: 2149,
+        available: true,
+        featured: false,
+        visualTheme: "minimal-slate",
+        image2D: "",
+        image3D: ""
+      },
+      {
+        id: "UB-RM-010",
+        slug: "ub-rm-010-east-facing-2bhk-starter",
+        name: "East-Facing Starter 2BHK Plan",
+        description: "Ideal compact plot design delivering bright living spaces and practical room proportions.",
+        plotLength: 32,
+        plotWidth: 22,
+        facing: "East",
+        floors: "Ground Floor",
+        price2D: 699,
+        price2D3D: 1299,
+        priceComplete: 1799,
+        available: true,
+        featured: false,
+        visualTheme: "modern-warm",
+        image2D: "",
+        image3D: ""
+      }
+    ];
+
+    const FAQS_DATA = [
+      {
+        question: "How can I order a house plan?",
+        answer: "You can either customize a plan by entering your plot dimensions on our 'Get Your Custom Plan' page or select a fixed-price design from 'Explore Ready-Made Plans'. Once you review the price, click the WhatsApp button to send your pre-filled order details directly to our team for confirmation."
+      },
+      {
+        question: "How is the price calculated?",
+        answer: "For Custom Plans, price is based on your plot area (Length × Width in sq.ft.) multiplied by the package rate (₹2/sq.ft. for Basic 2D Only Naksha, ₹4/sq.ft. for 3D Design, or ₹5/sq.ft. for Complete Structural), subject to package minimum and maximum caps. Ground and G+1 have 0% extra floor charge, while G+2 adds 10%, G+3 adds 20%, and each additional floor adds 10%."
+      },
+      {
+        question: "What information do I need to provide?",
+        answer: "To get started, we only need your name, plot length and width in feet, plot facing direction, number of floors, your preferred package, and any optional special requirements."
+      },
+      {
+        question: "Are plans Vastu-based?",
+        answer: "Yes. UdaanBase follows a Vastu-conscious residential planning approach to ensure balanced room placement, natural light, and ventilation while keeping layouts practical."
+      },
+      {
+        question: "How many revisions are free?",
+        answer: "Your first 2 revisions are completely free. Any additional revisions beyond the first two carry a nominal 5–10% charge depending on scope and complexity, which is always communicated and confirmed with you before proceeding."
+      },
+      {
+        question: "What are the delivery timelines?",
+        answer: "Basic 2D Plan: Up to 2 days. 3D Design Package: Up to 5 days. Complete Structural Package: Up to 7 days. Ready-Made Plans: Within 24 hours. All timelines begin after formal order confirmation and receipt of necessary details."
+      },
+      {
+        question: "Do you provide structural drawings?",
+        answer: "Yes, structural drawings are included in our Complete Structural Package (which covers 2D floor plan, 3D front elevation, and structural drawings) as well as the complete option on Ready-Made plans."
+      },
+      {
+        question: "Can I modify ready-made plans?",
+        answer: "No. Ready-made designs are available strictly as shown and do not include plot dimension changes, room layout edits, or custom modifications. If you need changes, please choose our Custom House Plan service."
+      },
+      {
+        question: "How will I receive my final drawings?",
+        answer: "All finalized 2D plans, 3D front elevations, and structural drawing files are delivered digitally in high-resolution formats via WhatsApp and/or Email."
+      },
+      {
+        question: "How do coupons work?",
+        answer: "If you have an active promotional coupon code from UdaanBase, enter it in the Custom Plan calculator before continuing to WhatsApp. Valid fixed or percentage discounts are applied automatically after floor pricing."
+      },
+      {
+        question: "Are there additional charges?",
+        answer: "There are no hidden charges. Only multi-storey floor increments (above G+1) or optional revisions beyond your first 2 free revisions apply, and every figure is transparently displayed or confirmed in advance."
+      },
+      {
+        question: "How can I contact UdaanBase?",
+        answer: "You can reach us directly on WhatsApp at +91 7061570522 or email us at udaanbase@gmail.com."
+      }
+    ];
+
+    // ========================================================================
+    // 2. WHATSAPP MESSAGE BUILDERS
+    // ========================================================================
+    function buildCustomWhatsAppUrl(details) {
+      const reqText = details.requirements && details.requirements.trim() ? details.requirements.trim() : "None";
+      const message = `Hello UdaanBase!
+
+I want to enquire about a Custom House Plan.
+
+Customer Details:
+Name: ${details.customerName}
+
+Plot Details:
+Length: ${details.length} ft
+Width: ${details.width} ft
+Area: ${details.area} sq.ft.
+Facing: ${details.facing}
+Floors: ${details.floorsLabel}
+
+Special Requirements:
+${reqText}
+
+Selected Package:
+${details.packageName}
+
+Price Details:
+Base Price: ₹${details.basePrice}
+Additional Floor Charge: ₹${details.additionalFloorCharge}
+Coupon Discount: ₹${details.discountAmount}
+Final Estimated Price: ₹${details.finalPrice}
+
+Please guide me regarding the next steps.`;
+
+      return `${BRAND_CONFIG.contact.whatsappUrl}?text=${encodeURIComponent(message)}`;
+    }
+
+    function buildReadyMadeWhatsAppUrl(details) {
+      const message = `Hello UdaanBase!
+
+I want to order a Ready-Made House Plan.
+
+Customer Name: ${details.customerName}
+
+Plan ID: ${details.planId}
+Design Name: ${details.designName}
+Plot Size: ${details.dimensions}
+Facing: ${details.facing}
+
+Selected Package: ${details.packageName}
+Fixed Price: ₹${details.price}
+
+Please guide me regarding the order process.`;
+
+      return `${BRAND_CONFIG.contact.whatsappUrl}?text=${encodeURIComponent(message)}`;
+    }
+
+    // ========================================================================
+    // 3. BRAND LOGO & ARCHITECTURAL VISUAL COMPONENTS
+    // ========================================================================
+    function UdaanBaseLogo({ lightText = false }) {
+      const [imgError, setImgError] = useState(false);
+      return (
+        <div className="flex items-center gap-2.5 select-none">
+          {!imgError ? (
+            <img
+              src="logo.jpg"
+              alt="UdaanBase Logo"
+              onError={() => setImgError(true)}
+              className="w-10 h-10 rounded-xl object-contain bg-white p-0.5 shadow-sm border border-[#1769D2]/30 shrink-0"
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-xl bg-[#071B3A] flex items-center justify-center shadow-sm border border-[#1769D2]/30 shrink-0">
+              <svg viewBox="0 0 40 40" className="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="6" y="30" width="28" height="4" rx="1.5" fill="#1769D2" />
+                <path d="M11 30V18L20 11L29 18V30" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M7 19L20 8L33 19" stroke="#F07800" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="20" cy="22" r="2.2" fill="#F07800" />
+              </svg>
+            </div>
+          )}
+          <div className="flex flex-col leading-tight">
+            <span className={`text-xl font-extrabold tracking-tight ${lightText ? 'text-white' : 'text-[#071B3A]'}`}>
+              Udaan<span className="text-[#1769D2]">Base</span>
+            </span>
+            <span className={`text-[10px] font-semibold tracking-wider uppercase ${lightText ? 'text-blue-200' : 'text-slate-500'}`}>
+              Strong Base. Limitless Udaan
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    function ArchitecturalVisual({ type = "3d", plan, customImageUrl = null, className = "h-56" }) {
+      const activeImg = customImageUrl || (type === "2d" ? plan?.image2D : plan?.image3D);
+      if (activeImg) {
+        return (
+          <div className={`relative w-full overflow-hidden bg-slate-900 flex items-center justify-center ${className}`}>
+            <img src={activeImg} alt={plan?.name || "UdaanBase Architectural Design"} className="w-full h-full object-cover" />
+            {plan?.id && (
+              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#071B3A]/90 text-white text-[10px] font-bold">
+                {plan.id}
+              </span>
+            )}
+          </div>
+        );
+      }
+
+      const themeColors = {
+        "modern-warm": { wall: "#F8FAFC", accent: "#F07800", roof: "#071B3A", sky: "#E0ECFF" },
+        "royal-contemporary": { wall: "#FFFFFF", accent: "#1769D2", roof: "#0F294A", sky: "#DBEAFE" },
+        "minimal-slate": { wall: "#F1F5F9", accent: "#F07800", roof: "#1E293B", sky: "#E2E8F0" }
+      };
+      const palette = themeColors[plan?.visualTheme || "royal-contemporary"];
+
+      if (type === "2d") {
+        return (
+          <div className={`relative w-full bg-[#071B3A] text-white overflow-hidden flex flex-col items-center justify-center p-4 ${className}`}>
+            <svg className="w-full h-full max-w-md" viewBox="0 0 320 200" fill="none">
+              <defs>
+                <pattern id={`grid-${plan?.id || 'default'}`} width="16" height="16" patternUnits="userSpaceOnUse">
+                  <path d="M 16 0 L 0 0 0 16" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="0.8" />
+                </pattern>
+              </defs>
+              <rect width="320" height="200" fill={`url(#grid-${plan?.id || 'default'})`} />
+              <rect x="45" y="25" width="230" height="150" stroke="#60A5FA" strokeWidth="3" fill="rgba(23,105,210,0.15)" />
+              <line x1="145" y1="25" x2="145" y2="110" stroke="#93C5FD" strokeWidth="2" />
+              <line x1="45" y1="110" x2="185" y2="110" stroke="#93C5FD" strokeWidth="2" />
+              <line x1="205" y1="25" x2="205" y2="175" stroke="#93C5FD" strokeWidth="2" />
+              <line x1="205" y1="95" x2="275" y2="95" stroke="#93C5FD" strokeWidth="2" />
+              <path d="M145 90 A 18 18 0 0 1 163 108" stroke="#F07800" strokeWidth="1.5" strokeDasharray="3 2" />
+              <path d="M187 110 A 18 18 0 0 0 205 92" stroke="#F07800" strokeWidth="1.5" strokeDasharray="3 2" />
+              <text x="95" y="70" fill="#E2E8F0" fontSize="9" fontWeight="600" textAnchor="middle">MASTER BED</text>
+              <text x="175" y="70" fill="#E2E8F0" fontSize="9" fontWeight="600" textAnchor="middle">KITCHEN</text>
+              <text x="240" y="62" fill="#E2E8F0" fontSize="9" fontWeight="600" textAnchor="middle">BEDROOM 2</text>
+              <text x="240" y="138" fill="#E2E8F0" fontSize="9" fontWeight="600" textAnchor="middle">BEDROOM 3</text>
+              <text x="125" y="145" fill="#93C5FD" fontSize="10" fontWeight="700" textAnchor="middle">LIVING & DINING HALL</text>
+              <text x="160" y="16" fill="#F07800" fontSize="9" fontWeight="700" textAnchor="middle">
+                {plan ? `${plan.plotLength} FT × ${plan.plotWidth} FT` : "2D ARCHITECTURAL CAD LAYOUT"}
+              </text>
+              <text x="160" y="191" fill="#94A3B8" fontSize="8" textAnchor="middle">
+                {plan ? `${plan.id} • ${plan.facing} Facing • Sample Preview` : "UdaanBase 2D Floor Planning"}
+              </text>
+            </svg>
+          </div>
+        );
+      }
+
+      return (
+        <div className={`relative w-full overflow-hidden flex items-center justify-center ${className}`} style={{ background: `linear-gradient(180deg, ${palette.sky} 0%, #FFFFFF 100%)` }}>
+          <svg className="w-full h-full max-w-md" viewBox="0 0 360 220" fill="none">
+            <circle cx="295" cy="48" r="20" fill="#F07800" fillOpacity="0.16" />
+            <rect x="0" y="182" width="360" height="38" fill="#E2E8F0" />
+            <line x1="20" y1="182" x2="340" y2="182" stroke="#94A3B8" strokeWidth="1.5" />
+            <rect x="65" y="72" width="135" height="110" fill={palette.wall} stroke="#CBD5E1" strokeWidth="1.5" />
+            <rect x="55" y="64" width="155" height="14" rx="2" fill={palette.roof} />
+            <rect x="195" y="48" width="95" height="134" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+            <rect x="190" y="42" width="105" height="10" rx="2" fill={palette.accent} />
+            <rect x="82" y="92" width="46" height="36" rx="2" fill="#1769D2" fillOpacity="0.18" stroke="#1769D2" strokeWidth="1.5" />
+            <line x1="105" y1="92" x2="105" y2="128" stroke="#1769D2" strokeWidth="1.2" />
+            <rect x="75" y="116" width="112" height="16" fill="#38BDF8" fillOpacity="0.25" stroke="#0284C7" strokeWidth="1" />
+            <rect x="85" y="142" width="34" height="40" fill={palette.roof} />
+            <rect x="135" y="142" width="46" height="28" fill="#1769D2" fillOpacity="0.15" stroke="#1769D2" strokeWidth="1.2" />
+            <line x1="215" y1="62" x2="215" y2="172" stroke={palette.accent} strokeWidth="2.5" />
+            <line x1="224" y1="62" x2="224" y2="172" stroke={palette.accent} strokeWidth="2.5" />
+            <line x1="233" y1="62" x2="233" y2="172" stroke={palette.accent} strokeWidth="2.5" />
+            <rect x="248" y="68" width="28" height="44" rx="2" fill="#071B3A" fillOpacity="0.85" />
+            <rect x="248" y="124" width="28" height="44" rx="2" fill="#1769D2" fillOpacity="0.2" stroke="#1769D2" strokeWidth="1.2" />
+            {plan && (
+              <g>
+                <rect x="14" y="14" width="84" height="22" rx="6" fill="#071B3A" />
+                <text x="56" y="28" fill="#FFFFFF" fontSize="10" fontWeight="700" textAnchor="middle">{plan.id}</text>
+              </g>
+            )}
+          </svg>
+        </div>
+      );
+    }
+
+    // ========================================================================
+    // 4. MAIN APPLICATION COMPONENT
+    // ========================================================================
+    function App() {
+      const [activePage, setActivePage] = useState("home");
+      const [selectedPlanSlug, setSelectedPlanSlug] = useState(READY_MADE_PLANS[0].slug);
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+      // Live CMS State (Saved automatically in browser storage for instant persistence)
+      const [packagesList, setPackagesList] = useState(() => {
+        try {
+          const saved = localStorage.getItem("ub_packagesList");
+          return saved ? JSON.parse(saved) : PACKAGES_DATA;
+        } catch { return PACKAGES_DATA; }
+      });
+      const [couponsList, setCouponsList] = useState(() => {
+        try {
+          const saved = localStorage.getItem("ub_couponsList");
+          return saved ? JSON.parse(saved) : COUPONS_CONFIG;
+        } catch { return COUPONS_CONFIG; }
+      });
+      const [readyMadeList, setReadyMadeList] = useState(() => {
+        try {
+          const saved = localStorage.getItem("ub_readyMadeList");
+          return saved ? JSON.parse(saved) : READY_MADE_PLANS;
+        } catch { return READY_MADE_PLANS; }
+      });
+      const [portfolioItems, setPortfolioItems] = useState(() => {
+        try {
+          const saved = localStorage.getItem("ub_portfolioItems");
+          return saved ? JSON.parse(saved) : [];
+        } catch { return []; }
+      });
+      const [reviewsList, setReviewsList] = useState(() => {
+        try {
+          const saved = localStorage.getItem("ub_reviewsList");
+          return saved ? JSON.parse(saved) : [];
+        } catch { return []; }
+      });
+      const [siteImages, setSiteImages] = useState(() => {
+        try {
+          const saved = localStorage.getItem("ub_siteImages");
+          return saved ? JSON.parse(saved) : { heroImage: "" };
+        } catch { return { heroImage: "" }; }
+      });
+
+      // Admin Panel State
+      const [adminAuthenticated, setAdminAuthenticated] = useState(false);
+      const [adminPasswordInput, setAdminPasswordInput] = useState("");
+      const [adminLoginError, setAdminLoginError] = useState("");
+      const [adminActiveTab, setAdminActiveTab] = useState("packages");
+      const [adminToast, setAdminToast] = useState("");
+      const [newCoupon, setNewCoupon] = useState({ code: "", type: "percentage", value: 10, minOrder: 0, expiresAt: "", active: true });
+      const [newPortfolio, setNewPortfolio] = useState({ title: "", category: "3D Elevation", description: "", imageUrl: "" });
+      const [newReview, setNewReview] = useState({ customerName: "", location: "", feedback: "", projectImage: "" });
+      const [editingPlanId, setEditingPlanId] = useState(null);
+
+      // Custom Plan Calculator State
+      const [customForm, setCustomForm] = useState({
+        customerName: "",
+        length: "40",
+        width: "30",
+        facing: "East",
+        customFacing: "",
+        floorOption: "Ground Floor",
+        customFloors: "6",
+        requirements: "",
+        packageId: "basic-2d"
+      });
+      const [couponInput, setCouponInput] = useState("");
+      const [appliedCoupon, setAppliedCoupon] = useState(null);
+      const [couponFeedback, setCouponFeedback] = useState(null);
+      const [customFormError, setCustomFormError] = useState("");
+
+      // Ready-Made Plan Detail State
+      const [rmViewMode, setRmViewMode] = useState("3d");
+      const [rmSelectedPkg, setRmSelectedPkg] = useState("2d-3d");
+      const [rmCustomerName, setRmCustomerName] = useState("");
+      const [rmError, setRmError] = useState("");
+      const [lightboxOpen, setLightboxOpen] = useState(false);
+      const [lightboxZoom, setLightboxZoom] = useState(1);
+
+      const [facingFilter, setFacingFilter] = useState("All");
+      const [showcaseIndex, setShowcaseIndex] = useState(0);
+      const [showcasePaused, setShowcasePaused] = useState(false);
+      const [openFaqIndex, setOpenFaqIndex] = useState(0);
+      const [contactForm, setContactForm] = useState({ name: "", phone: "", message: "" });
+      const [contactError, setContactError] = useState("");
+
+      const showcaseSlides = readyMadeList.slice(0, 4);
+      useEffect(() => {
+        if (showcasePaused || activePage !== "home" || showcaseSlides.length === 0) return;
+        const timer = setInterval(() => {
+          setShowcaseIndex((prev) => (prev + 1) % showcaseSlides.length);
+        }, 4500);
+        return () => clearInterval(timer);
+      }, [showcasePaused, activePage, showcaseSlides.length]);
+
+      const showAdminNotification = (msg) => {
+        setAdminToast(msg);
+        setTimeout(() => setAdminToast(""), 4000);
+      };
+
+      const handleImageFileUpload = (file, callback) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      const handleSaveAllAdminChanges = () => {
+        try {
+          localStorage.setItem("ub_packagesList", JSON.stringify(packagesList));
+          localStorage.setItem("ub_couponsList", JSON.stringify(couponsList));
+          localStorage.setItem("ub_readyMadeList", JSON.stringify(readyMadeList));
+          localStorage.setItem("ub_portfolioItems", JSON.stringify(portfolioItems));
+          localStorage.setItem("ub_reviewsList", JSON.stringify(reviewsList));
+          localStorage.setItem("ub_siteImages", JSON.stringify(siteImages));
+          showAdminNotification("All changes saved and published live on the website!");
+        } catch (err) {
+          showAdminNotification("Changes updated on live page!");
+        }
+      };
+
+      // Pricing Breakdown Calculation
+      const pricingBreakdown = useMemo(() => {
+        const pkg = packagesList.find(p => p.id === customForm.packageId) || packagesList[0] || PACKAGES_DATA[0];
+        const validLength = Math.max(0, Number(customForm.length) || 0);
+        const validWidth = Math.max(0, Number(customForm.width) || 0);
+        const area = validLength * validWidth;
+
+        const rawAreaPrice = area * pkg.rate;
+        const basePrice = Math.min(pkg.maxPrice, Math.max(pkg.minPrice, rawAreaPrice));
+
+        let totalFloors = 1;
+        if (customForm.floorOption === "Ground Floor") totalFloors = 1;
+        else if (customForm.floorOption === "G+1") totalFloors = 2;
+        else if (customForm.floorOption === "G+2") totalFloors = 3;
+        else if (customForm.floorOption === "G+3") totalFloors = 4;
+        else if (customForm.floorOption === "G+4") totalFloors = 5;
+        else if (customForm.floorOption === "Other") {
+          totalFloors = Math.max(1, parseInt(customForm.customFloors, 10) || 1);
+        }
+
+        const additionalPercentage = Math.max(0, totalFloors - 2) * 10;
+        const additionalFloorCharge = Math.round(basePrice * (additionalPercentage / 100));
+        const adjustedPrice = basePrice + additionalFloorCharge;
+
+        let discountAmount = 0;
+        if (appliedCoupon) {
+          if (appliedCoupon.type === "fixed") {
+            discountAmount = Math.round(appliedCoupon.value);
+          } else if (appliedCoupon.type === "percentage") {
+            discountAmount = Math.round(adjustedPrice * (appliedCoupon.value / 100));
+          }
+        }
+
+        const finalPrice = Math.max(0, Math.round(adjustedPrice - discountAmount));
+
+        return {
+          area,
+          packageName: pkg.name,
+          rate: pkg.rate,
+          minPrice: pkg.minPrice,
+          maxPrice: pkg.maxPrice,
+          basePrice,
+          totalFloors,
+          additionalPercentage,
+          additionalFloorCharge,
+          adjustedPrice,
+          discountAmount,
+          finalPrice
+        };
+      }, [customForm, appliedCoupon, packagesList]);
+
+      useEffect(() => {
+        if (appliedCoupon && appliedCoupon.minOrder && pricingBreakdown.adjustedPrice < appliedCoupon.minOrder) {
+          setAppliedCoupon(null);
+          setCouponFeedback({
+            valid: false,
+            message: `Coupon removed: Minimum order value of ₹${appliedCoupon.minOrder} is required.`
+          });
+        }
+      }, [pricingBreakdown.adjustedPrice, appliedCoupon]);
+
+      const handleApplyCoupon = () => {
+        const code = (couponInput || "").trim().toUpperCase();
+        if (!code) {
+          setAppliedCoupon(null);
+          setCouponFeedback({ valid: false, message: "Please enter a coupon code." });
+          return;
+        }
+        const coupon = couponsList.find(c => c.code.toUpperCase() === code);
+        if (!coupon) {
+          setAppliedCoupon(null);
+          setCouponFeedback({ valid: false, message: "Invalid coupon code. Please check and try again." });
+          return;
+        }
+        if (!coupon.active) {
+          setAppliedCoupon(null);
+          setCouponFeedback({ valid: false, message: "This coupon code is currently inactive." });
+          return;
+        }
+        if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date()) {
+          setAppliedCoupon(null);
+          setCouponFeedback({ valid: false, message: "This coupon code has expired." });
+          return;
+        }
+        if (coupon.minOrder && pricingBreakdown.adjustedPrice < Number(coupon.minOrder)) {
+          setAppliedCoupon(null);
+          setCouponFeedback({ valid: false, message: `Minimum order value of ₹${coupon.minOrder} required for this coupon.` });
+          return;
+        }
+        setAppliedCoupon(coupon);
+        setCouponFeedback({ valid: true, message: `Coupon "${coupon.code}" applied successfully!` });
+      };
+
+      const handleRemoveCoupon = () => {
+        setAppliedCoupon(null);
+        setCouponInput("");
+        setCouponFeedback(null);
+      };
+
+      const handleCustomWhatsAppSubmit = (e) => {
+        e.preventDefault();
+        setCustomFormError("");
+        if (!customForm.customerName.trim()) {
+          setCustomFormError("Please enter your name before continuing to WhatsApp.");
+          return;
+        }
+        const l = Number(customForm.length);
+        const w = Number(customForm.width);
+        if (!l || l <= 0 || !w || w <= 0) {
+          setCustomFormError("Please enter valid plot length and width in feet.");
+          return;
+        }
+        if (customForm.facing === "Other" && !customForm.customFacing.trim()) {
+          setCustomFormError("Please specify your plot facing direction.");
+          return;
+        }
+        if (customForm.floorOption === "Other") {
+          const fCount = parseInt(customForm.customFloors, 10);
+          if (!fCount || fCount < 1) {
+            setCustomFormError("Please enter a valid number of floors (minimum 1).");
+            return;
+          }
+        }
+
+        const resolvedFacing = customForm.facing === "Other" ? customForm.customFacing.trim() : customForm.facing;
+        const resolvedFloorsLabel = customForm.floorOption === "Other"
+          ? `Other (${pricingBreakdown.totalFloors} Floors)`
+          : customForm.floorOption;
+
+        const url = buildCustomWhatsAppUrl({
+          customerName: customForm.customerName.trim(),
+          length: l,
+          width: w,
+          area: pricingBreakdown.area,
+          facing: resolvedFacing,
+          floorsLabel: resolvedFloorsLabel,
+          requirements: customForm.requirements,
+          packageName: pricingBreakdown.packageName,
+          basePrice: pricingBreakdown.basePrice,
+          additionalFloorCharge: pricingBreakdown.additionalFloorCharge,
+          discountAmount: pricingBreakdown.discountAmount,
+          finalPrice: pricingBreakdown.finalPrice
+        });
+
+        window.open(url, "_blank", "noopener,noreferrer");
+      };
+
+      const handleSelectPackageFromHome = (packageId) => {
+        setCustomForm(prev => ({ ...prev, packageId }));
+        navigateTo("custom-plan");
+      };
+
+      const navigateTo = (page, slug = null) => {
+        setActivePage(page);
+        if (slug) setSelectedPlanSlug(slug);
+        setMobileMenuOpen(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const NAV_ITEMS = [
+        { id: "home", label: "Home" },
+        { id: "custom-plan", label: "Get Your Custom Plan" },
+        { id: "ready-made-plans", label: "Explore Ready-Made Plans" },
+        { id: "services", label: "Our Services" },
+        { id: "portfolio", label: "Our Portfolio" },
+        { id: "how-it-works", label: "How It Works" },
+        { id: "reviews", label: "Customer Reviews" },
+        { id: "faqs", label: "FAQs" },
+        { id: "contact", label: "Contact Us" },
+        { id: "terms-and-conditions", label: "Terms & Conditions" }
+      ];
+
+      // HEADER
+      const renderHeader = () => (
+        <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <button type="button" onClick={() => navigateTo("home")} className="text-left focus:outline-none">
+              <UdaanBaseLogo />
+            </button>
+
+            <nav className="hidden xl:flex items-center gap-1">
+              {NAV_ITEMS.slice(0, 7).map((item) => {
+                const isActive = activePage === item.id;
+                return (
+                  <button
+                    type="button"
+                    key={item.id}
+                    onClick={() => navigateTo(item.id)}
+                    className={`px-2.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                      isActive ? "bg-[#1769D2]/10 text-[#1769D2]" : "text-slate-600 hover:text-[#071B3A] hover:bg-slate-100"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="px-2.5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-[#071B3A] hover:bg-slate-100 flex items-center gap-1"
+              >
+                <span>More</span>
+                <LucideIcon name="chevron-down" className="w-3.5 h-3.5" />
+              </button>
+            </nav>
+
+            <div className="flex items-center gap-2.5">
+              <a
+                href={BRAND_CONFIG.contact.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold shadow-sm transition-transform hover:-translate-y-0.5"
+              >
+                <LucideIcon name="phone" className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">WhatsApp</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label="Toggle Menu"
+                className="xl:hidden p-2.5 rounded-xl bg-[#F5F8FF] hover:bg-blue-100 text-[#071B3A] border border-slate-200"
+              >
+                <LucideIcon name={mobileMenuOpen ? "x" : "menu"} className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {mobileMenuOpen && (
+            <div className="bg-white border-t border-slate-200 shadow-lg">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
+                {NAV_ITEMS.map((item) => {
+                  const isActive = activePage === item.id;
+                  return (
+                    <button
+                      type="button"
+                      key={item.id}
+                      onClick={() => navigateTo(item.id)}
+                      className={`w-full px-3.5 py-2.5 rounded-xl text-left text-xs font-bold transition-colors flex items-center justify-between ${
+                        isActive ? "bg-[#1769D2] text-white" : "bg-[#F5F8FF] text-[#071B3A] hover:bg-[#1769D2]/10"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <LucideIcon name="arrow-right" className="w-3.5 h-3.5 opacity-70" />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </header>
+      );
+
+      // CUSTOM PLAN PAGE
+      const renderCustomPlanPage = () => (
+        <section className="py-10 sm:py-14 bg-[#F5F8FF] min-h-[85vh]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <MotionReveal className="mb-8">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1769D2]/10 text-[#1769D2] text-xs font-bold uppercase tracking-wider mb-3">
+                <LucideIcon name="sliders" className="w-3.5 h-3.5" /> Interactive Calculator
+              </span>
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-[#071B3A] tracking-tight">Get Your Custom House Plan</h1>
+              <p className="mt-2 text-slate-600 max-w-2xl text-sm sm:text-base">
+                Enter your plot measurements, facing, and floor preference to calculate your transparent estimate and send your enquiry directly on WhatsApp.
+              </p>
+            </MotionReveal>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <MotionReveal delay={60} className="lg:col-span-7">
+                <form onSubmit={handleCustomWhatsAppSubmit} className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+                  {customFormError && (
+                    <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700 flex items-center gap-2">
+                      <LucideIcon name="alert-circle" className="w-4 h-4" />
+                      <span>{customFormError}</span>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                      1. Customer Name <span className="text-[#F07800]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Enter your full name"
+                      value={customForm.customerName}
+                      onChange={(e) => setCustomForm({ ...customForm, customerName: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        2. Plot Length (Feet) <span className="text-[#F07800]">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        step="any"
+                        required
+                        value={customForm.length}
+                        onChange={(e) => setCustomForm({ ...customForm, length: e.target.value })}
+                        className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        3. Plot Width (Feet) <span className="text-[#F07800]">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        step="any"
+                        required
+                        value={customForm.width}
+                        onChange={(e) => setCustomForm({ ...customForm, width: e.target.value })}
+                        className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        4. Plot Facing
+                      </label>
+                      <select
+                        value={customForm.facing}
+                        onChange={(e) => setCustomForm({ ...customForm, facing: e.target.value })}
+                        className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                      >
+                        {["North", "South", "East", "West", "Other"].map((dir) => (
+                          <option key={dir} value={dir}>{dir}</option>
+                        ))}
+                      </select>
+                      {customForm.facing === "Other" && (
+                        <input
+                          type="text"
+                          required
+                          placeholder="Specify facing direction (e.g., North-East)"
+                          value={customForm.customFacing}
+                          onChange={(e) => setCustomForm({ ...customForm, customFacing: e.target.value })}
+                          className="mt-2.5 w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                        />
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        5. Number of Floors
+                      </label>
+                      <select
+                        value={customForm.floorOption}
+                        onChange={(e) => setCustomForm({ ...customForm, floorOption: e.target.value })}
+                        className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                      >
+                        {["Ground Floor", "G+1", "G+2", "G+3", "G+4", "Other"].map((fl) => (
+                          <option key={fl} value={fl}>{fl}</option>
+                        ))}
+                      </select>
+                      {customForm.floorOption === "Other" && (
+                        <input
+                          type="number"
+                          min="1"
+                          step="1"
+                          required
+                          placeholder="Total number of floors (e.g., 6)"
+                          value={customForm.customFloors}
+                          onChange={(e) => setCustomForm({ ...customForm, customFloors: e.target.value })}
+                          className="mt-2.5 w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                      7. Select Package
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {packagesList.map((pkg) => {
+                        const selected = customForm.packageId === pkg.id;
+                        return (
+                          <button
+                            type="button"
+                            key={pkg.id}
+                            onClick={() => setCustomForm({ ...customForm, packageId: pkg.id })}
+                            className={`p-4 rounded-2xl border-2 text-left transition-all ${
+                              selected ? "border-[#1769D2] bg-[#1769D2]/5 shadow-sm" : "border-slate-200 hover:border-slate-300"
+                            }`}
+                          >
+                            {pkg.popular && (
+                              <span className="inline-block px-2 py-0.5 rounded-full bg-[#F07800] text-white text-[10px] font-extrabold uppercase mb-1.5">
+                                Most Popular
+                              </span>
+                            )}
+                            <div className="text-sm font-extrabold text-[#071B3A]">{pkg.name}</div>
+                            <div className="text-base font-extrabold text-[#1769D2] mt-1">₹{pkg.rate}/sq.ft.</div>
+                            <div className="text-[11px] text-slate-500 mt-0.5">
+                              ₹{pkg.minPrice.toLocaleString('en-IN')} – ₹{pkg.maxPrice.toLocaleString('en-IN')}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                      6. Special Requirements (Optional)
+                    </label>
+                    <textarea
+                      rows={3}
+                      placeholder="Share any parking preference, open courtyard idea, staircase placement, or notes..."
+                      value={customForm.requirements}
+                      onChange={(e) => setCustomForm({ ...customForm, requirements: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                    />
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-[#F5F8FF] border border-slate-200 space-y-2.5">
+                    <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#071B3A]">
+                      <LucideIcon name="tag" className="w-3.5 h-3.5 text-[#F07800]" /> Promotional Coupon Code
+                    </label>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        placeholder="Enter coupon code"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value)}
+                        className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm uppercase focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                      />
+                      {appliedCoupon ? (
+                        <button
+                          type="button"
+                          onClick={handleRemoveCoupon}
+                          className="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-[#071B3A] text-xs font-bold"
+                        >
+                          Remove Coupon
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleApplyCoupon}
+                          className="px-5 py-2.5 rounded-xl bg-[#071B3A] hover:bg-[#1769D2] text-white text-xs font-bold"
+                        >
+                          Apply Coupon
+                        </button>
+                      )}
+                    </div>
+                    {couponFeedback && (
+                      <p className={`text-xs font-semibold ${couponFeedback.valid ? "text-emerald-700" : "text-red-600"}`}>
+                        {couponFeedback.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full py-4 px-6 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-base shadow-md flex items-center justify-center gap-2.5 transition-all hover:shadow-lg hover:-translate-y-0.5"
+                  >
+                    <LucideIcon name="phone" className="w-5 h-5" />
+                    <span>Continue to WhatsApp</span>
+                  </button>
+                </form>
+              </MotionReveal>
+
+              <MotionReveal delay={140} className="lg:col-span-5">
+                <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-md space-y-5 sticky top-24">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div>
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#1769D2]">Live Estimate</span>
+                      <h2 className="text-xl font-extrabold text-[#071B3A]">Price Breakdown</h2>
+                    </div>
+                    <span className="px-3 py-1 rounded-lg bg-[#F5F8FF] text-[#071B3A] text-xs font-extrabold">
+                      {pricingBreakdown.area.toLocaleString('en-IN')} sq.ft.
+                    </span>
+                  </div>
+
+                  <div className="space-y-3 text-sm">
+                    <div className="flex justify-between text-slate-600">
+                      <span>Plot Area</span>
+                      <strong className="text-[#071B3A]">{pricingBreakdown.area.toLocaleString('en-IN')} sq.ft.</strong>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>Selected Package</span>
+                      <strong className="text-[#071B3A]">{pricingBreakdown.packageName}</strong>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>Base Price (₹{pricingBreakdown.rate}/sq.ft. capped)</span>
+                      <strong className="text-[#071B3A]">₹{pricingBreakdown.basePrice.toLocaleString('en-IN')}</strong>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>
+                        Additional Floor Charge{" "}
+                        {pricingBreakdown.additionalPercentage > 0 ? `(+${pricingBreakdown.additionalPercentage}%)` : "(0%)"}
+                      </span>
+                      <strong className="text-[#071B3A]">₹{pricingBreakdown.additionalFloorCharge.toLocaleString('en-IN')}</strong>
+                    </div>
+                    {pricingBreakdown.discountAmount > 0 && (
+                      <div className="flex justify-between text-emerald-700 font-semibold">
+                        <span>Coupon Discount ({appliedCoupon?.code})</span>
+                        <span>-₹{pricingBreakdown.discountAmount.toLocaleString('en-IN')}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-200 flex items-baseline justify-between">
+                    <span className="text-base font-extrabold text-[#071B3A]">Final Estimated Price</span>
+                    <span className="text-3xl font-extrabold text-[#1769D2]">
+                      <AnimatedPrice value={pricingBreakdown.finalPrice} />
+                    </span>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-[#F5F8FF] text-xs text-slate-600 space-y-1.5">
+                    <p className="font-bold text-[#071B3A]">Included with Custom Plans:</p>
+                    <p>• First 2 revisions free • No hidden charges</p>
+                    <p>• Final order confirmation & guidance on WhatsApp ({BRAND_CONFIG.contact.whatsappDisplay})</p>
+                  </div>
+                </div>
+              </MotionReveal>
+            </div>
+          </div>
+        </section>
+      );
+
+      // READY-MADE PLANS PAGE
+      const renderReadyMadePlansPage = () => {
+        const filteredPlans = facingFilter === "All"
+          ? readyMadeList
+          : readyMadeList.filter(p => p.facing === facingFilter);
+
+        return (
+          <section className="py-10 sm:py-14 bg-[#F5F8FF] min-h-[85vh]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <MotionReveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F07800]/10 text-[#F07800] text-xs font-bold uppercase tracking-wider mb-3">
+                    <LucideIcon name="home" className="w-3.5 h-3.5" /> Fixed Price Collection
+                  </span>
+                  <h1 className="text-3xl sm:text-4xl font-extrabold text-[#071B3A] tracking-tight">Explore Ready-Made House Plans</h1>
+                  <p className="mt-2 text-slate-600 max-w-2xl text-sm sm:text-base">
+                    Pre-designed, Vastu-conscious plans available for immediate WhatsApp ordering with delivery within 24 hours.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {["All", "East", "North", "West", "South"].map((dir) => (
+                    <button
+                      key={dir}
+                      onClick={() => setFacingFilter(dir)}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                        facingFilter === dir
+                          ? "bg-[#1769D2] text-white shadow-sm scale-105"
+                          : "bg-white text-[#071B3A] border border-slate-200 hover:border-[#1769D2]"
+                      }`}
+                    >
+                      {dir === "All" ? "All Facings" : `${dir} Facing`}
+                    </button>
+                  ))}
+                </div>
+              </MotionReveal>
+
+              <div className="mb-8 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-3 text-amber-900 text-xs sm:text-sm">
+                <LucideIcon name="info" className="w-5 h-5 text-[#F07800]" />
+                <span className="font-medium">
+                  Ready-made designs are available as shown. Design modifications are not included. Need customization?{" "}
+                  <button onClick={() => navigateTo("custom-plan")} className="underline font-bold text-[#1769D2]">
+                    Switch to Custom House Plan
+                  </button>.
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredPlans.map((plan, idx) => (
+                  <MotionReveal key={plan.id} delay={(idx % 6) * 60}>
+                    <div className="h-full bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden flex flex-col justify-between group">
+                      <div>
+                        <div className="relative overflow-hidden">
+                          <div className="transition-transform duration-500 group-hover:scale-105">
+                            <ArchitecturalVisual type="3d" plan={plan} className="h-52" />
+                          </div>
+                          <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-white/95 text-[#071B3A] text-xs font-bold shadow-sm">
+                            {plan.facing} Facing
+                          </span>
+                        </div>
+                        <div className="p-5">
+                          <div className="flex items-center justify-between text-xs font-bold text-[#1769D2] mb-1">
+                            <span>{plan.id}</span>
+                            <span>{plan.floors}</span>
+                          </div>
+                          <h3 className="text-lg font-extrabold text-[#071B3A] group-hover:text-[#1769D2] transition-colors">{plan.name}</h3>
+                          <p className="text-xs text-slate-500 mt-1">
+                            Plot Dimensions: <strong className="text-[#071B3A]">{plan.plotLength} ft × {plan.plotWidth} ft</strong> ({plan.plotLength * plan.plotWidth} sq.ft.)
+                          </p>
+                          <p className="text-xs text-slate-600 mt-2.5 line-clamp-2">{plan.description}</p>
+                        </div>
+                      </div>
+
+                      <div className="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <div>
+                          <span className="text-[11px] text-slate-400 block">Starting from</span>
+                          <span className="text-xl font-extrabold text-[#1769D2]">₹{plan.price2D.toLocaleString('en-IN')}</span>
+                        </div>
+                        <button
+                          onClick={() => {
+                            setRmViewMode("3d");
+                            setRmSelectedPkg("2d-3d");
+                            setRmError("");
+                            navigateTo("ready-made-detail", plan.slug);
+                          }}
+                          className="px-4 py-2.5 rounded-xl bg-[#071B3A] hover:bg-[#1769D2] text-white text-xs font-bold transition-colors flex items-center gap-1.5"
+                        >
+                          <span>View Details</span>
+                          <LucideIcon name="arrow-right" className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </MotionReveal>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      };
+
+      // READY-MADE PLAN DETAIL PAGE
+      const renderReadyMadeDetailPage = () => {
+        const plan = readyMadeList.find(p => p.slug === selectedPlanSlug) || readyMadeList[0];
+        const pkgOptions = [
+          { id: "2d", label: "Only 2D Plan", price: plan.price2D, desc: "2D Floor Layout PDF with dimensions" },
+          { id: "2d-3d", label: "2D + 3D Elevation", price: plan.price2D3D, desc: "2D Floor Plan + 3D Front Exterior Render" },
+          { id: "complete", label: "2D + 3D + Structural Drawings", price: plan.priceComplete, desc: "Complete construction-ready structural set" }
+        ];
+        const activeOption = pkgOptions.find(o => o.id === rmSelectedPkg) || pkgOptions[1];
+
+        const handleReadyMadeOrder = (e) => {
+          e.preventDefault();
+          setRmError("");
+          if (!rmCustomerName.trim()) {
+            setRmError("Please enter your name before continuing to WhatsApp.");
+            return;
+          }
+          const url = buildReadyMadeWhatsAppUrl({
+            customerName: rmCustomerName.trim(),
+            planId: plan.id,
+            designName: plan.name,
+            dimensions: `${plan.plotLength} ft × ${plan.plotWidth} ft`,
+            facing: plan.facing,
+            packageName: activeOption.label,
+            price: activeOption.price
+          });
+          window.open(url, "_blank", "noopener,noreferrer");
+        };
+
+        return (
+          <section className="py-10 sm:py-14 bg-[#F5F8FF] min-h-[85vh]">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+              <button
+                onClick={() => navigateTo("ready-made-plans")}
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1769D2] hover:underline mb-6"
+              >
+                <LucideIcon name="chevron-left" className="w-4 h-4" /> Back to Ready-Made Plans
+              </button>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <MotionReveal className="lg:col-span-7 space-y-4">
+                  <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div className="p-3 sm:p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                      <div className="inline-flex rounded-xl bg-slate-200/80 p-1">
+                        <button
+                          type="button"
+                          onClick={() => setRmViewMode("3d")}
+                          className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                            rmViewMode === "3d" ? "bg-[#1769D2] text-white shadow-sm" : "text-slate-700"
+                          }`}
+                        >
+                          3D Front Elevation
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRmViewMode("2d")}
+                          className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                            rmViewMode === "2d" ? "bg-[#1769D2] text-white shadow-sm" : "text-slate-700"
+                          }`}
+                        >
+                          2D Floor Plan
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => { setLightboxZoom(1); setLightboxOpen(true); }}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#071B3A] hover:border-[#1769D2]"
+                      >
+                        <LucideIcon name="maximize-2" className="w-3.5 h-3.5 text-[#1769D2]" />
+                        <span>Fullscreen / Zoom</span>
+                      </button>
+                    </div>
+
+                    <div onClick={() => { setLightboxZoom(1); setLightboxOpen(true); }} className="cursor-zoom-in">
+                      <ArchitecturalVisual type={rmViewMode} plan={plan} className="h-72 sm:h-96" />
+                    </div>
+
+                    <div className="p-4 bg-white border-t border-slate-100 grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setRmViewMode("3d")}
+                        className={`rounded-xl overflow-hidden border-2 text-left transition-all ${
+                          rmViewMode === "3d" ? "border-[#1769D2] ring-2 ring-[#1769D2]/20" : "border-slate-200 opacity-75"
+                        }`}
+                      >
+                        <ArchitecturalVisual type="3d" plan={plan} className="h-20" />
+                        <div className="px-2.5 py-1.5 text-[11px] font-bold text-[#071B3A] bg-slate-50">3D Front Elevation</div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRmViewMode("2d")}
+                        className={`rounded-xl overflow-hidden border-2 text-left transition-all ${
+                          rmViewMode === "2d" ? "border-[#1769D2] ring-2 ring-[#1769D2]/20" : "border-slate-200 opacity-75"
+                        }`}
+                      >
+                        <ArchitecturalVisual type="2d" plan={plan} className="h-20" />
+                        <div className="px-2.5 py-1.5 text-[11px] font-bold text-[#071B3A] bg-slate-50">2D Floor Layout</div>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm flex items-start gap-3">
+                    <LucideIcon name="alert-circle" className="w-5 h-5 text-[#F07800] mt-0.5" />
+                    <div>
+                      <p className="font-bold">Ready-made designs are available as shown. Design modifications are not included.</p>
+                      <p className="text-xs text-amber-800 mt-1">
+                        Plot dimension changes, room layout edits, or custom alterations are not part of ready-made plans.
+                      </p>
+                    </div>
+                  </div>
+                </MotionReveal>
+
+                <MotionReveal delay={100} className="lg:col-span-5">
+                  <div className="bg-white rounded-2xl border border-slate-200 shadow-md p-6 sm:p-7 space-y-6">
+                    <div>
+                      <div className="flex items-center gap-2 text-xs font-extrabold text-[#1769D2] uppercase tracking-wider">
+                        <span>{plan.id}</span>
+                        <span>•</span>
+                        <span>{plan.facing} Facing</span>
+                      </div>
+                      <h1 className="text-2xl font-extrabold text-[#071B3A] mt-1">{plan.name}</h1>
+                      <p className="text-sm text-slate-600 mt-2">{plan.description}</p>
+
+                      <div className="mt-4 grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#F5F8FF] text-xs">
+                        <div>
+                          <span className="text-slate-500 block">Plot Dimensions</span>
+                          <strong className="text-[#071B3A] text-sm">{plan.plotLength} ft × {plan.plotWidth} ft</strong>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 block">Delivery Timeline</span>
+                          <strong className="text-[#1769D2] text-sm">Within 24 hours*</strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-bold text-[#071B3A] mb-2.5">Choose Service Combination</label>
+                      <div className="space-y-2.5">
+                        {pkgOptions.map((opt) => {
+                          const active = rmSelectedPkg === opt.id;
+                          return (
+                            <button
+                              type="button"
+                              key={opt.id}
+                              onClick={() => setRmSelectedPkg(opt.id)}
+                              className={`w-full p-3.5 rounded-xl border-2 text-left flex items-center justify-between transition-all ${
+                                active ? "border-[#1769D2] bg-[#1769D2]/5" : "border-slate-200 hover:border-slate-300"
+                              }`}
+                            >
+                              <div>
+                                <div className="font-bold text-sm text-[#071B3A]">{opt.label}</div>
+                                <div className="text-xs text-slate-500">{opt.desc}</div>
+                              </div>
+                              <div className="text-base font-extrabold text-[#1769D2] ml-3 shrink-0">
+                                ₹{opt.price.toLocaleString('en-IN')}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <form onSubmit={handleReadyMadeOrder} className="space-y-4 pt-2 border-t border-slate-100">
+                      {rmError && (
+                        <p className="text-xs font-semibold text-red-600 bg-red-50 p-3 rounded-xl border border-red-200">
+                          {rmError}
+                        </p>
+                      )}
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                          Your Full Name <span className="text-[#F07800]">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Enter your name to order"
+                          value={rmCustomerName}
+                          onChange={(e) => setRmCustomerName(e.target.value)}
+                          className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between py-2">
+                        <span className="text-sm font-bold text-slate-600">Fixed Plan Price</span>
+                        <span className="text-3xl font-extrabold text-[#1769D2]">
+                          <AnimatedPrice value={activeOption.price} />
+                        </span>
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="w-full py-4 px-6 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-base shadow-md flex items-center justify-center gap-2.5 transition-all hover:shadow-lg hover:-translate-y-0.5"
+                      >
+                        <LucideIcon name="phone" className="w-5 h-5" />
+                        <span>Order on WhatsApp</span>
+                      </button>
+                      <p className="text-[11px] text-slate-500 text-center">
+                        *Delivery within 24 hours after order confirmation.
+                      </p>
+                    </form>
+                  </div>
+                </MotionReveal>
+              </div>
+            </div>
+
+            {lightboxOpen && (
+              <div className="fixed inset-0 z-50 bg-[#071B3A]/95 backdrop-blur-sm flex flex-col">
+                <div className="p-4 flex items-center justify-between text-white border-b border-white/10">
+                  <div className="font-bold text-sm">{plan.id} — {rmViewMode === "3d" ? "3D Front Elevation" : "2D Floor Plan"}</div>
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => setLightboxZoom(z => Math.max(1, z - 0.25))} className="p-2 rounded-lg bg-white/10 hover:bg-white/20">
+                      <LucideIcon name="zoom-out" className="w-5 h-5" />
+                    </button>
+                    <span className="text-xs font-bold px-2">{Math.round(lightboxZoom * 100)}%</span>
+                    <button type="button" onClick={() => setLightboxZoom(z => Math.min(2.25, z + 0.25))} className="p-2 rounded-lg bg-white/10 hover:bg-white/20">
+                      <LucideIcon name="zoom-in" className="w-5 h-5" />
+                    </button>
+                    <button type="button" onClick={() => setLightboxOpen(false)} className="ml-2 p-2 rounded-lg bg-[#F07800] text-white">
+                      <LucideIcon name="x" className="w-5 h-5" />
+                    </button>
+                  </div>
+                </div>
+                <div className="flex-1 overflow-auto flex items-center justify-center p-6">
+                  <div style={{ transform: `scale(${lightboxZoom})`, transformOrigin: "center center" }} className="w-full max-w-4xl transition-transform duration-200 rounded-2xl overflow-hidden shadow-2xl">
+                    <ArchitecturalVisual type={rmViewMode} plan={plan} className="h-[65vh]" />
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
+        );
+      };
+
+      // SERVICES SECTION
+      const renderServicesSection = (isStandalonePage = false) => (
+        <section className={`${isStandalonePage ? "py-14 min-h-[80vh] bg-[#F5F8FF]" : "py-16 sm:py-20 bg-white"}`}>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <MotionReveal className="text-center max-w-2xl mx-auto mb-12">
+              <span className="inline-block px-3 py-1 rounded-full bg-[#1769D2]/10 text-[#1769D2] text-xs font-bold uppercase tracking-wider mb-3">
+                Architectural Expertise
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#071B3A]">Our Services</h2>
+              <p className="mt-3 text-slate-600 text-sm sm:text-base">
+                Focused, practical architectural and structural planning deliverables tailored for Indian residential construction.
+              </p>
+            </MotionReveal>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {[
+                {
+                  icon: "compass",
+                  title: "2D Floor Planning",
+                  points: ["Complete Floor Layout", "Functional Room Arrangement", "Accurate Wall & Room Dimensions", "Vastu-Conscious Spatial Flow"]
+                },
+                {
+                  icon: "box",
+                  title: "3D Front Elevation",
+                  points: ["Realistic Exterior Visualization", "Modern Architectural Elevation", "2D Floor Plan Included in Package", "Color & Facade Material Concept"]
+                },
+                {
+                  icon: "layers",
+                  title: "Structural Drawings",
+                  points: ["Complete Structural Drawing Package", "2D Floor Plan Included", "3D Front Elevation Included", "Column, Footing, Beam & Slab Details"]
+                }
+              ].map((srv, idx) => (
+                <MotionReveal key={srv.title} delay={idx * 80}>
+                  <div className="h-full bg-white rounded-2xl border border-slate-200 p-7 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group">
+                    <div>
+                      <div className="w-12 h-12 rounded-xl bg-[#1769D2]/10 text-[#1769D2] flex items-center justify-center mb-5 transition-transform duration-300 group-hover:scale-110">
+                        <LucideIcon name={srv.icon} className="w-6 h-6" />
+                      </div>
+                      <h3 className="text-xl font-extrabold text-[#071B3A] mb-3">{srv.title}</h3>
+                      <ul className="space-y-2.5 text-sm text-slate-600">
+                        {srv.points.map((pt) => (
+                          <li key={pt} className="flex items-start gap-2">
+                            <LucideIcon name="check" className="w-4 h-4 text-[#F07800] mt-0.5" />
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <button
+                      onClick={() => navigateTo("custom-plan")}
+                      className="mt-6 w-full py-3 px-4 rounded-xl bg-[#F5F8FF] hover:bg-[#1769D2] text-[#1769D2] hover:text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      <span>Calculate Custom Price</span>
+                      <LucideIcon name="arrow-right" className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </MotionReveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+
+      // HOW IT WORKS SECTION
+      const renderHowItWorksSection = (isStandalonePage = false) => {
+        const customSteps = [
+          { step: "01", title: "Share Plot Details", desc: "Enter your plot length, width, facing, and number of floors." },
+          { step: "02", title: "Select Package", desc: "Choose Basic 2D Plan (Only Naksha), 3D Design, or Complete Structural." },
+          { step: "03", title: "Review Price", desc: "See transparent per-sq.ft. calculation and floor charges immediately." },
+          { step: "04", title: "Apply Coupon", desc: "Apply an active UdaanBase promotional code if available." },
+          { step: "05", title: "Continue to WhatsApp", desc: "Open WhatsApp with your pre-filled summary in one click." },
+          { step: "06", title: "Confirm Order", desc: "Send the message and finalize your order directly with our team." }
+        ];
+
+        return (
+          <section className={`${isStandalonePage ? "py-14 min-h-[80vh] bg-[#F5F8FF]" : "py-16 sm:py-20 bg-white"}`}>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <MotionReveal className="text-center max-w-2xl mx-auto mb-12">
+                <span className="inline-block px-3 py-1 rounded-full bg-[#F07800]/10 text-[#F07800] text-xs font-bold uppercase tracking-wider mb-3">
+                  Simple 6-Step Process
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#071B3A]">How It Works</h2>
+                <p className="mt-3 text-slate-600 text-sm sm:text-base">
+                  Ordering a customized house plan from UdaanBase is fast, transparent, and guided personally on WhatsApp.
+                </p>
+              </MotionReveal>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {customSteps.map((s, idx) => (
+                  <MotionReveal key={s.step} delay={idx * 65}>
+                    <div className="h-full bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-[#1769D2]/40 transition-all duration-300 hover:-translate-y-0.5">
+                      <span className="inline-block px-3 py-1 rounded-lg bg-[#071B3A] text-white text-xs font-extrabold mb-4">
+                        Step {s.step}
+                      </span>
+                      <h3 className="text-lg font-extrabold text-[#071B3A]">{s.title}</h3>
+                      <p className="text-sm text-slate-600 mt-1.5">{s.desc}</p>
+                    </div>
+                  </MotionReveal>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      };
+
+      // PORTFOLIO SECTION
+      const renderPortfolioSection = (isStandalonePage = false) => (
+        <section className={`${isStandalonePage ? "py-14 min-h-[80vh] bg-[#F5F8FF]" : "py-16 sm:py-20 bg-[#F5F8FF]"}`}>
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <MotionReveal className="text-center">
+              <span className="inline-block px-3 py-1 rounded-full bg-[#1769D2]/10 text-[#1769D2] text-xs font-bold uppercase tracking-wider mb-3">
+                Our Work
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#071B3A]">Architectural Portfolio</h2>
+              <p className="mt-3 text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
+                We showcase only authentic, verified architectural renders and completed client drawings approved for public display.
+              </p>
+            </MotionReveal>
+
+            {portfolioItems.length > 0 ? (
+              <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {portfolioItems.map((item, idx) => (
+                  <MotionReveal key={item.id || idx} delay={idx * 60}>
+                    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+                      {item.imageUrl && (
+                        <div className="h-56 w-full bg-slate-100 overflow-hidden">
+                          <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+                        </div>
+                      )}
+                      <div className="p-5">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#1769D2]">{item.category}</span>
+                        <h3 className="text-lg font-extrabold text-[#071B3A] mt-1">{item.title}</h3>
+                        {item.description && <p className="text-xs text-slate-600 mt-1.5">{item.description}</p>}
+                      </div>
+                    </div>
+                  </MotionReveal>
+                ))}
+              </div>
+            ) : (
+              <MotionReveal className="mt-10 bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 shadow-sm text-center">
+                <div className="w-16 h-16 rounded-2xl bg-[#1769D2]/10 text-[#1769D2] flex items-center justify-center mx-auto mb-4">
+                  <LucideIcon name="building-2" className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl font-extrabold text-[#071B3A]">Verified Project Showcase Updating Soon</h3>
+                <p className="text-sm text-slate-600 max-w-lg mx-auto mt-2">
+                  Our latest residential 2D layouts and 3D front elevations are currently being curated for publication. Meanwhile, you can inspect sample layouts in our Ready-Made Plans gallery or request recent samples directly on WhatsApp.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    onClick={() => navigateTo("ready-made-plans")}
+                    className="px-5 py-3 rounded-xl bg-[#1769D2] hover:bg-[#071B3A] text-white text-sm font-bold transition-colors"
+                  >
+                    View Ready-Made Plans
+                  </button>
+                  <a
+                    href={BRAND_CONFIG.contact.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-bold transition-colors"
+                  >
+                    Request Samples on WhatsApp
+                  </a>
+                </div>
+              </MotionReveal>
+            )}
+          </div>
+        </section>
+      );
+
+      // CUSTOMER REVIEWS SECTION
+      const renderReviewsSection = (isStandalonePage = false) => (
+        <section className={`${isStandalonePage ? "py-14 min-h-[80vh] bg-[#F5F8FF]" : "py-16 sm:py-20 bg-white"}`}>
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <MotionReveal className="text-center">
+              <span className="inline-block px-3 py-1 rounded-full bg-[#F07800]/10 text-[#F07800] text-xs font-bold uppercase tracking-wider mb-3">
+                Client Trust
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#071B3A]">Customer Reviews</h2>
+              <p className="mt-3 text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
+                UdaanBase publishes only genuine customer feedback and project screenshots shared with explicit homeowner permission.
+              </p>
+            </MotionReveal>
+
+            {reviewsList.length > 0 ? (
+              <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {reviewsList.map((rev, idx) => (
+                  <MotionReveal key={rev.id || idx} delay={idx * 60}>
+                    <div className="h-full bg-[#F5F8FF] rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
+                      <div>
+                        {rev.projectImage && (
+                          <div className="mb-4 rounded-xl overflow-hidden h-44 bg-white border border-slate-200">
+                            <img src={rev.projectImage} alt="Client Project" className="w-full h-full object-cover" />
+                          </div>
+                        )}
+                        <p className="text-sm text-slate-700 italic leading-relaxed">"{rev.feedback}"</p>
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between">
+                        <div>
+                          <div className="text-sm font-extrabold text-[#071B3A]">{rev.customerName || "Verified Homeowner"}</div>
+                          {rev.location && <div className="text-xs text-slate-500">{rev.location}</div>}
+                        </div>
+                        <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-bold">Verified</span>
+                      </div>
+                    </div>
+                  </MotionReveal>
+                ))}
+              </div>
+            ) : (
+              <MotionReveal className="mt-10 bg-[#F5F8FF] rounded-3xl border border-slate-200 p-8 sm:p-12 text-center">
+                <div className="w-16 h-16 rounded-2xl bg-[#F07800]/10 text-[#F07800] flex items-center justify-center mx-auto mb-4">
+                  <LucideIcon name="award" className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl font-extrabold text-[#071B3A]">Verified Homeowner Feedback</h3>
+                <p className="text-sm text-slate-600 max-w-lg mx-auto mt-2">
+                  We are collecting verified review screenshots and homeowner testimonials with permission. Have you worked with UdaanBase on your house plan? Share your feedback with us on WhatsApp!
+                </p>
+                <a
+                  href={BRAND_CONFIG.contact.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#071B3A] hover:bg-[#1769D2] text-white text-sm font-bold transition-colors"
+                >
+                  <LucideIcon name="send" className="w-4 h-4" />
+                  <span>Share Your Experience on WhatsApp</span>
+                </a>
+              </MotionReveal>
+            )}
+          </div>
+        </section>
+      );
+
+      // FAQS SECTION
+      const renderFaqsSection = (isStandalonePage = false) => (
+        <section className={`${isStandalonePage ? "py-14 min-h-[80vh] bg-[#F5F8FF]" : "py-16 sm:py-20 bg-[#F5F8FF]"}`}>
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <MotionReveal className="text-center mb-10">
+              <span className="inline-block px-3 py-1 rounded-full bg-[#1769D2]/10 text-[#1769D2] text-xs font-bold uppercase tracking-wider mb-3">
+                Got Questions?
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#071B3A]">Frequently Asked Questions</h2>
+            </MotionReveal>
+
+            <div className="space-y-3">
+              {FAQS_DATA.map((faq, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <MotionReveal key={faq.question} delay={idx * 25}>
+                    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
+                        className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-bold text-[#071B3A] hover:text-[#1769D2]"
+                      >
+                        <span className="text-sm sm:text-base">{faq.question}</span>
+                        <LucideIcon name={isOpen ? "chevron-up" : "chevron-down"} className="w-5 h-5 text-[#1769D2]" />
+                      </button>
+                      {isOpen && (
+                        <div className="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                          {faq.answer}
+                        </div>
+                      )}
+                    </div>
+                  </MotionReveal>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      );
+
+      // CONTACT SECTION
+      const renderContactSection = (isStandalonePage = false) => {
+        const handleContactSubmit = (e) => {
+          e.preventDefault();
+          setContactError("");
+          if (!contactForm.name.trim() || !contactForm.message.trim()) {
+            setContactError("Please enter your name and message before sending via WhatsApp.");
+            return;
+          }
+          const msg = `Hello UdaanBase!\n\nName: ${contactForm.name.trim()}\nPhone: ${contactForm.phone.trim() || "Not provided"}\nMessage: ${contactForm.message.trim()}`;
+          window.open(`${BRAND_CONFIG.contact.whatsappUrl}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+        };
+
+        return (
+          <section className={`${isStandalonePage ? "py-14 min-h-[80vh] bg-[#F5F8FF]" : "py-16 sm:py-20 bg-white"}`}>
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+              <MotionReveal className="text-center max-w-2xl mx-auto mb-12">
+                <span className="inline-block px-3 py-1 rounded-full bg-[#F07800]/10 text-[#F07800] text-xs font-bold uppercase tracking-wider mb-3">
+                  Direct Support
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#071B3A]">Contact UdaanBase</h2>
+                <p className="mt-3 text-slate-600 text-sm sm:text-base">
+                  Have a question about your plot or need guidance selecting a package? Reach out directly on WhatsApp or Email.
+                </p>
+              </MotionReveal>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <MotionReveal delay={40} className="lg:col-span-5 space-y-4">
+                  <div className="bg-[#071B3A] text-white rounded-3xl p-7 space-y-6 shadow-md">
+                    <div>
+                      <h3 className="text-xl font-extrabold">Get in Touch</h3>
+                      <p className="text-xs text-blue-200 mt-1">Serving homeowners across India with online house planning.</p>
+                    </div>
+
+                    <div className="space-y-4 text-sm">
+                      <a
+                        href={BRAND_CONFIG.contact.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 transition-colors"
+                      >
+                        <div className="w-10 h-10 rounded-xl bg-[#25D366] text-white flex items-center justify-center shrink-0">
+                          <LucideIcon name="phone" className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <span className="text-[11px] text-blue-200 block">Primary WhatsApp</span>
+                          <strong className="text-base">{BRAND_CONFIG.contact.whatsappDisplay}</strong>
+                        </div>
+                      </a>
+
+                      <a
+                        href={`mailto:${BRAND_CONFIG.contact.email}`}
+                        className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 transition-colors"
+                      >
+                        <div className="w-10 h-10 rounded-xl bg-[#1769D2] text-white flex items-center justify-center shrink-0">
+                          <LucideIcon name="mail" className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <span className="text-[11px] text-blue-200 block">Official Email</span>
+                          <strong className="text-sm">{BRAND_CONFIG.contact.email}</strong>
+                        </div>
+                      </a>
+                    </div>
+
+                    <div className="pt-4 border-t border-white/10 text-xs text-blue-200 space-y-1">
+                      <p>Instagram & Facebook: <strong className="text-white">{BRAND_CONFIG.contact.instagramHandle}</strong></p>
+                      <p>YouTube: <strong className="text-white">{BRAND_CONFIG.contact.youtubeChannel}</strong></p>
+                    </div>
+                  </div>
+                </MotionReveal>
+
+                <MotionReveal delay={100} className="lg:col-span-7">
+                  <form onSubmit={handleContactSubmit} className="bg-[#F5F8FF] rounded-3xl border border-slate-200 p-7 sm:p-8 space-y-4">
+                    <h3 className="text-lg font-extrabold text-[#071B3A]">Send a Quick WhatsApp Message</h3>
+                    {contactError && (
+                      <p className="text-xs font-bold text-red-600 bg-red-50 p-3 rounded-xl border border-red-200">
+                        {contactError}
+                      </p>
+                    )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">Your Name *</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Enter your name"
+                          value={contactForm.name}
+                          onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
+                          className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">Phone / WhatsApp (Optional)</label>
+                        <input
+                          type="tel"
+                          placeholder="Your phone number"
+                          value={contactForm.phone}
+                          onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
+                          className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1">Your Enquiry *</label>
+                      <textarea
+                        rows={4}
+                        required
+                        placeholder="Tell us about your plot size or question..."
+                        value={contactForm.message}
+                        onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
+                        className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full py-3.5 px-6 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-colors"
+                    >
+                      <LucideIcon name="phone" className="w-4 h-4" />
+                      <span>Send Message on WhatsApp</span>
+                    </button>
+                  </form>
+                </MotionReveal>
+              </div>
+            </div>
+          </section>
+        );
+      };
+
+      // LEGAL PAGES
+      const renderTermsPage = () => (
+        <section className="py-14 bg-[#F5F8FF] min-h-[80vh]">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="bg-white rounded-3xl border border-slate-200 p-7 sm:p-10 shadow-sm space-y-6">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#1769D2]">Legal Information</span>
+                <h1 className="text-3xl font-extrabold text-[#071B3A] mt-1">Terms & Conditions</h1>
+              </div>
+              <div className="space-y-5 text-sm text-slate-700 leading-relaxed">
+                <div>
+                  <h2 className="font-extrabold text-[#071B3A] text-base mb-1">1. Order Confirmation & Payment Process</h2>
+                  <p>All enquiries and orders initiated through the UdaanBase website are coordinated directly via WhatsApp (+91 7061570522). Work begins only after formal order confirmation, verification of plot details, and mutual agreement on payment terms communicated on WhatsApp.</p>
+                </div>
+                <div>
+                  <h2 className="font-extrabold text-[#071B3A] text-base mb-1">2. Revision Policy & Additional Charges</h2>
+                  <p>Custom house plan packages include your first 2 revisions free of charge. Additional revisions beyond the first two incur an extra 5–10% fee depending on scope and complexity, which will always be communicated and confirmed before proceeding.</p>
+                </div>
+                <div>
+                  <h2 className="font-extrabold text-[#071B3A] text-base mb-1">3. Delivery Timelines</h2>
+                  <p>Estimated delivery timelines are up to 2 days for Basic 2D Plan, up to 5 days for 3D Design Package, up to 7 days for Complete Structural Package, and within 24 hours for Ready-Made Plans.</p>
+                </div>
+                <div>
+                  <h2 className="font-extrabold text-[#071B3A] text-base mb-1">4. Ready-Made Plan Restrictions</h2>
+                  <p>Ready-made house plans are supplied strictly as shown. Plot dimension modifications, room layout alterations, or customization requests are not included in ready-made plans.</p>
+                </div>
+                <div>
+                  <h2 className="font-extrabold text-[#071B3A] text-base mb-1">5. Local Building Regulations & Approvals</h2>
+                  <p>Customers are responsible for verifying local municipal bylaws, setbacks, soil bearing capacity, and obtaining statutory approvals from local authorities or licensed local engineers prior to on-site construction.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+
+      const renderPrivacyPage = () => (
+        <section className="py-14 bg-[#F5F8FF] min-h-[80vh]">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="bg-white rounded-3xl border border-slate-200 p-7 sm:p-10 shadow-sm space-y-6">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#1769D2]">Data & Privacy</span>
+                <h1 className="text-3xl font-extrabold text-[#071B3A] mt-1">Privacy Policy</h1>
+              </div>
+              <div className="space-y-5 text-sm text-slate-700 leading-relaxed">
+                <div>
+                  <h2 className="font-extrabold text-[#071B3A] text-base mb-1">1. Information Collected</h2>
+                  <p>When you use our custom plan calculator, ready-made order forms, or contact forms, we collect only the details you voluntarily enter.</p>
+                </div>
+                <div>
+                  <h2 className="font-extrabold text-[#071B3A] text-base mb-1">2. WhatsApp Communication</h2>
+                  <p>Clicking WhatsApp order or enquiry buttons prepares a pre-filled message in your WhatsApp application. Messages are sent only when you manually submit them in WhatsApp.</p>
+                </div>
+                <div>
+                  <h2 className="font-extrabold text-[#071B3A] text-base mb-1">3. Customer Image & Review Permission</h2>
+                  <p>UdaanBase never publishes customer names, personal details, review screenshots, or project images without obtaining explicit permission from the customer.</p>
+                </div>
+                <div>
+                  <h2 className="font-extrabold text-[#071B3A] text-base mb-1">4. Requests for Data Removal</h2>
+                  <p>You may request modification or deletion of your shared details at any time by contacting us at udaanbase@gmail.com or via WhatsApp at +91 7061570522.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+
+      // ADMIN PANEL PAGE (Password: Udaan@2027)
+      const renderAdminPanelPage = () => {
+        const handleAdminLogin = (e) => {
+          e.preventDefault();
+          if (false) { // Legacy client-side login disabled; Supabase Authentication will be added next.
+            setAdminAuthenticated(true);
+            setAdminLoginError("");
+            setAdminPasswordInput("");
+          } else {
+            setAdminLoginError("Incorrect password. Please enter the valid UdaanBase Admin password.");
+          }
+        };
+
+        if (!adminAuthenticated) {
+          return (
+            <section className="py-16 sm:py-24 bg-[#F5F8FF] min-h-[80vh] flex items-center justify-center px-4">
+              <div className="w-full max-w-md bg-white rounded-3xl border border-slate-200 p-8 shadow-lg space-y-6">
+                <div className="text-center">
+                  <div className="w-14 h-14 rounded-2xl bg-[#071B3A] text-white flex items-center justify-center mx-auto mb-3">
+                    <LucideIcon name="lock" className="w-7 h-7 text-[#F07800]" />
+                  </div>
+                  <h1 className="text-2xl font-extrabold text-[#071B3A]">UdaanBase Admin Panel</h1>
+                  <p className="text-xs text-slate-500 mt-1">Enter administrator password to edit prices, photos, plans & coupons.</p>
+                </div>
+
+                <form onSubmit={handleAdminLogin} className="space-y-4">
+                  {adminLoginError && (
+                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700">
+                      {adminLoginError}
+                    </div>
+                  )}
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">Admin Password</label>
+                    <input
+                      type="password"
+                      required
+                      placeholder="Enter password"
+                      value={adminPasswordInput}
+                      onChange={(e) => setAdminPasswordInput(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 rounded-xl bg-[#1769D2] hover:bg-[#071B3A] text-white font-bold text-sm transition-colors"
+                  >
+                    Unlock Admin Dashboard
+                  </button>
+                </form>
+              </div>
+            </section>
+          );
+        }
+
+        return (
+          <section className="py-10 bg-[#F5F8FF] min-h-[85vh]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+              <div className="bg-[#071B3A] text-white rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#F07800]">Live Website Manager</span>
+                  <h1 className="text-2xl font-extrabold">UdaanBase Control Panel</h1>
+                  <p className="text-xs text-blue-200 mt-0.5">Edit prices, descriptions, photos, plans & coupons and click Save to publish live.</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleSaveAllAdminChanges}
+                    className="px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-md"
+                  >
+                    <LucideIcon name="save" className="w-4 h-4" />
+                    <span>Save & Publish Live</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAdminAuthenticated(false)}
+                    className="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs inline-flex items-center gap-1.5"
+                  >
+                    <LucideIcon name="log-out" className="w-4 h-4" />
+                    <span>Lock</span>
+                  </button>
+                </div>
+              </div>
+
+              {adminToast && (
+                <div className="p-4 rounded-2xl bg-emerald-600 text-white font-bold text-sm flex items-center justify-between shadow-md">
+                  <span>{adminToast}</span>
+                  <LucideIcon name="check-circle-2" className="w-5 h-5" />
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { id: "packages", label: "1. Packages & Prices" },
+                  { id: "coupons", label: "2. Coupon Codes" },
+                  { id: "readymade", label: "3. Ready-Made Plans & Photos" },
+                  { id: "hero", label: "4. Hero & Banner Photo" },
+                  { id: "portfolio", label: "5. Portfolio Photos" },
+                  { id: "reviews", label: "6. Customer Reviews" }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setAdminActiveTab(tab.id)}
+                    className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                      adminActiveTab === tab.id ? "bg-[#1769D2] text-white shadow-sm" : "bg-white text-[#071B3A] border border-slate-200"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {adminActiveTab === "packages" && (
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  {packagesList.map((pkg, idx) => (
+                    <div key={pkg.id} className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#1769D2] uppercase">Package {idx + 1}</span>
+                        <label className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F07800] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={!!pkg.popular}
+                            onChange={(e) => {
+                              const updated = packagesList.map((p, i) => ({
+                                ...p,
+                                popular: i === idx ? e.target.checked : false
+                              }));
+                              setPackagesList(updated);
+                            }}
+                          />
+                          Most Popular
+                        </label>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-500 mb-1">Package Name</label>
+                        <input
+                          type="text"
+                          value={pkg.name}
+                          onChange={(e) => {
+                            const updated = [...packagesList];
+                            updated[idx] = { ...pkg, name: e.target.value };
+                            setPackagesList(updated);
+                          }}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold"
+                        />
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-500 mb-1">Rate (₹/sq.ft)</label>
+                          <input
+                            type="number"
+                            value={pkg.rate}
+                            onChange={(e) => {
+                              const updated = [...packagesList];
+                              updated[idx] = { ...pkg, rate: Number(e.target.value) || 0 };
+                              setPackagesList(updated);
+                            }}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-500 mb-1">Min Price (₹)</label>
+                          <input
+                            type="number"
+                            value={pkg.minPrice}
+                            onChange={(e) => {
+                              const updated = [...packagesList];
+                              updated[idx] = { ...pkg, minPrice: Number(e.target.value) || 0 };
+                              setPackagesList(updated);
+                            }}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-500 mb-1">Max Price (₹)</label>
+                          <input
+                            type="number"
+                            value={pkg.maxPrice}
+                            onChange={(e) => {
+                              const updated = [...packagesList];
+                              updated[idx] = { ...pkg, maxPrice: Number(e.target.value) || 0 };
+                              setPackagesList(updated);
+                            }}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-500 mb-1">Description</label>
+                        <textarea
+                          rows={2}
+                          value={pkg.description}
+                          onChange={(e) => {
+                            const updated = [...packagesList];
+                            updated[idx] = { ...pkg, description: e.target.value };
+                            setPackagesList(updated);
+                          }}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {adminActiveTab === "coupons" && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                    <h2 className="text-lg font-extrabold text-[#071B3A]">Create New Coupon Code</h2>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1">Coupon Code</label>
+                      <input
+                        type="text"
+                        placeholder="ENTER CODE"
+                        value={newCoupon.code}
+                        onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value.toUpperCase() })}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-bold"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">Discount Type</label>
+                        <select
+                          value={newCoupon.type}
+                          onChange={(e) => setNewCoupon({ ...newCoupon, type: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
+                        >
+                          <option value="percentage">Percentage (%)</option>
+                          <option value="fixed">Fixed Amount (₹)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">Discount Value</label>
+                        <input
+                          type="number"
+                          min="1"
+                          value={newCoupon.value}
+                          onChange={(e) => setNewCoupon({ ...newCoupon, value: Number(e.target.value) || 0 })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">Min Order (₹ Optional)</label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={newCoupon.minOrder}
+                          onChange={(e) => setNewCoupon({ ...newCoupon, minOrder: Number(e.target.value) || 0 })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">Expiry Date (Optional)</label>
+                        <input
+                          type="date"
+                          value={newCoupon.expiresAt}
+                          onChange={(e) => setNewCoupon({ ...newCoupon, expiresAt: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!newCoupon.code.trim()) return;
+                        setCouponsList([...couponsList, { ...newCoupon, code: newCoupon.code.trim().toUpperCase() }]);
+                        setNewCoupon({ code: "", type: "percentage", value: 10, minOrder: 0, expiresAt: "", active: true });
+                        showAdminNotification("Coupon added! Click 'Save & Publish Live'.");
+                      }}
+                      className="w-full py-3 rounded-xl bg-[#1769D2] text-white font-bold text-sm flex items-center justify-center gap-2"
+                    >
+                      <LucideIcon name="plus" className="w-4 h-4" /> Add Coupon Code
+                    </button>
+                  </div>
+
+                  <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                    <h2 className="text-lg font-extrabold text-[#071B3A]">Configured Coupons ({couponsList.length})</h2>
+                    {couponsList.length === 0 ? (
+                      <p className="text-sm text-slate-500">No coupon codes added yet. Add one on the left.</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {couponsList.map((c, idx) => (
+                          <div key={idx} className="p-4 rounded-xl bg-[#F5F8FF] border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                              <div className="font-extrabold text-[#071B3A] text-base">{c.code}</div>
+                              <div className="text-xs text-slate-600">
+                                {c.type === "percentage" ? `${c.value}% OFF` : `₹${c.value} FLAT OFF`}
+                                {c.minOrder > 0 ? ` • Min Order ₹${c.minOrder}` : ""}
+                                {c.expiresAt ? ` • Expires ${c.expiresAt}` : ""}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const updated = [...couponsList];
+                                  updated[idx] = { ...c, active: !c.active };
+                                  setCouponsList(updated);
+                                }}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-bold ${c.active ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}`}
+                              >
+                                {c.active ? "Active" : "Inactive"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setCouponsList(couponsList.filter((_, i) => i !== idx))}
+                                className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
+                              >
+                                <LucideIcon name="trash-2" className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {adminActiveTab === "readymade" && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200">
+                    <span className="text-sm font-bold text-[#071B3A]">Manage Ready-Made Plans ({readyMadeList.length})</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextNum = String(readyMadeList.length + 1).padStart(3, "0");
+                        const newPlan = {
+                          id: `UB-RM-${nextNum}`,
+                          slug: `ub-rm-${nextNum}-new-plan`,
+                          name: `New House Design ${nextNum}`,
+                          description: "Modern Vastu-conscious house layout.",
+                          plotLength: 40,
+                          plotWidth: 25,
+                          facing: "East",
+                          floors: "Ground Floor",
+                          price2D: 799,
+                          price2D3D: 1499,
+                          priceComplete: 1999,
+                          available: true,
+                          featured: true,
+                          image2D: "",
+                          image3D: ""
+                        };
+                        setReadyMadeList([newPlan, ...readyMadeList]);
+                        setEditingPlanId(newPlan.id);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-[#1769D2] text-white text-xs font-bold inline-flex items-center gap-1.5"
+                    >
+                      <LucideIcon name="plus" className="w-4 h-4" /> Add New Plan
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {readyMadeList.map((plan, idx) => (
+                      <div key={plan.id} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-sm">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-extrabold text-[#1769D2]">{plan.id}</span>
+                          <button
+                            type="button"
+                            onClick={() => setEditingPlanId(editingPlanId === plan.id ? null : plan.id)}
+                            className="text-xs font-bold text-[#F07800] underline"
+                          >
+                            {editingPlanId === plan.id ? "Done Editing" : "Edit Details & Photos"}
+                          </button>
+                        </div>
+                        <input
+                          type="text"
+                          value={plan.name}
+                          onChange={(e) => {
+                            const updated = [...readyMadeList];
+                            updated[idx] = { ...plan, name: e.target.value };
+                            setReadyMadeList(updated);
+                          }}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold"
+                        />
+                        <div className="grid grid-cols-3 gap-2 text-xs">
+                          <div>
+                            <label className="text-[10px] font-bold text-slate-500">2D Price (₹)</label>
+                            <input
+                              type="number"
+                              value={plan.price2D}
+                              onChange={(e) => {
+                                const updated = [...readyMadeList];
+                                updated[idx] = { ...plan, price2D: Number(e.target.value) || 0 };
+                                setReadyMadeList(updated);
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] font-bold text-slate-500">2D+3D Price (₹)</label>
+                            <input
+                              type="number"
+                              value={plan.price2D3D}
+                              onChange={(e) => {
+                                const updated = [...readyMadeList];
+                                updated[idx] = { ...plan, price2D3D: Number(e.target.value) || 0 };
+                                setReadyMadeList(updated);
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] font-bold text-slate-500">Complete (₹)</label>
+                            <input
+                              type="number"
+                              value={plan.priceComplete}
+                              onChange={(e) => {
+                                const updated = [...readyMadeList];
+                                updated[idx] = { ...plan, priceComplete: Number(e.target.value) || 0 };
+                                setReadyMadeList(updated);
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold"
+                            />
+                          </div>
+                        </div>
+
+                        {editingPlanId === plan.id && (
+                          <div className="pt-3 border-t border-slate-100 space-y-3 text-xs">
+                            <textarea
+                              rows={2}
+                              value={plan.description}
+                              onChange={(e) => {
+                                const updated = [...readyMadeList];
+                                updated[idx] = { ...plan, description: e.target.value };
+                                setReadyMadeList(updated);
+                              }}
+                              className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                            />
+                            <div className="grid grid-cols-3 gap-2">
+                              <div>
+                                <label className="font-bold text-slate-500">Length (ft)</label>
+                                <input
+                                  type="number"
+                                  value={plan.plotLength}
+                                  onChange={(e) => {
+                                    const updated = [...readyMadeList];
+                                    updated[idx] = { ...plan, plotLength: Number(e.target.value) || 0 };
+                                    setReadyMadeList(updated);
+                                  }}
+                                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300"
+                                />
+                              </div>
+                              <div>
+                                <label className="font-bold text-slate-500">Width (ft)</label>
+                                <input
+                                  type="number"
+                                  value={plan.plotWidth}
+                                  onChange={(e) => {
+                                    const updated = [...readyMadeList];
+                                    updated[idx] = { ...plan, plotWidth: Number(e.target.value) || 0 };
+                                    setReadyMadeList(updated);
+                                  }}
+                                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300"
+                                />
+                              </div>
+                              <div>
+                                <label className="font-bold text-slate-500">Facing</label>
+                                <select
+                                  value={plan.facing}
+                                  onChange={(e) => {
+                                    const updated = [...readyMadeList];
+                                    updated[idx] = { ...plan, facing: e.target.value };
+                                    setReadyMadeList(updated);
+                                  }}
+                                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                                >
+                                  {["East", "North", "West", "South"].map(d => <option key={d} value={d}>{d}</option>)}
+                                </select>
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <label className="block font-bold text-slate-600 mb-1">Upload 3D Elevation Photo</label>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={(e) => handleImageFileUpload(e.target.files?.[0], (url) => {
+                                    const updated = [...readyMadeList];
+                                    updated[idx] = { ...plan, image3D: url };
+                                    setReadyMadeList(updated);
+                                  })}
+                                  className="text-[11px]"
+                                />
+                              </div>
+                              <div>
+                                <label className="block font-bold text-slate-600 mb-1">Upload 2D Floor Plan Photo</label>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={(e) => handleImageFileUpload(e.target.files?.[0], (url) => {
+                                    const updated = [...readyMadeList];
+                                    updated[idx] = { ...plan, image2D: url };
+                                    setReadyMadeList(updated);
+                                  })}
+                                  className="text-[11px]"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {adminActiveTab === "hero" && (
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 max-w-2xl space-y-4">
+                  <h2 className="text-lg font-extrabold text-[#071B3A]">Homepage Hero 3D Render Photo</h2>
+                  <p className="text-xs text-slate-500">Upload a high-resolution 3D house render to replace the default architectural hero illustration.</p>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleImageFileUpload(e.target.files?.[0], (url) => setSiteImages({ ...siteImages, heroImage: url }))}
+                    className="text-xs"
+                  />
+                  {siteImages.heroImage && (
+                    <div className="space-y-2">
+                      <img src={siteImages.heroImage} alt="Hero Preview" className="h-52 rounded-xl object-cover border" />
+                      <button
+                        type="button"
+                        onClick={() => setSiteImages({ ...siteImages, heroImage: "" })}
+                        className="text-xs font-bold text-red-600 underline"
+                      >
+                        Remove Custom Hero Photo
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {adminActiveTab === "portfolio" && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                    <h2 className="text-lg font-extrabold text-[#071B3A]">Add Portfolio Project</h2>
+                    <input
+                      type="text"
+                      placeholder="Project Title"
+                      value={newPortfolio.title}
+                      onChange={(e) => setNewPortfolio({ ...newPortfolio, title: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Category (e.g., 3D Elevation / 2D Plan)"
+                      value={newPortfolio.category}
+                      onChange={(e) => setNewPortfolio({ ...newPortfolio, category: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                    />
+                    <textarea
+                      rows={2}
+                      placeholder="Short description (optional)"
+                      value={newPortfolio.description}
+                      onChange={(e) => setNewPortfolio({ ...newPortfolio, description: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                    />
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1">Upload Project Photo</label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleImageFileUpload(e.target.files?.[0], (url) => setNewPortfolio({ ...newPortfolio, imageUrl: url }))}
+                        className="text-xs"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!newPortfolio.title.trim()) return;
+                        setPortfolioItems([{ ...newPortfolio, id: Date.now() }, ...portfolioItems]);
+                        setNewPortfolio({ title: "", category: "3D Elevation", description: "", imageUrl: "" });
+                        showAdminNotification("Portfolio project added! Click 'Save & Publish Live'.");
+                      }}
+                      className="w-full py-3 rounded-xl bg-[#1769D2] text-white font-bold text-sm"
+                    >
+                      Add to Portfolio
+                    </button>
+                  </div>
+                  <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {portfolioItems.map((item, idx) => (
+                      <div key={item.id || idx} className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between">
+                        <div>
+                          {item.imageUrl && <img src={item.imageUrl} alt={item.title} className="h-36 w-full object-cover rounded-xl mb-2" />}
+                          <div className="font-bold text-sm text-[#071B3A]">{item.title}</div>
+                          <div className="text-xs text-slate-500">{item.category}</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setPortfolioItems(portfolioItems.filter((_, i) => i !== idx))}
+                          className="mt-3 text-xs font-bold text-red-600 self-start"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {adminActiveTab === "reviews" && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                    <h2 className="text-lg font-extrabold text-[#071B3A]">Add Verified Customer Review</h2>
+                    <input
+                      type="text"
+                      placeholder="Customer Name (with permission)"
+                      value={newReview.customerName}
+                      onChange={(e) => setNewReview({ ...newReview, customerName: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                    />
+                    <input
+                      type="text"
+                      placeholder="City / Location (optional)"
+                      value={newReview.location}
+                      onChange={(e) => setNewReview({ ...newReview, location: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                    />
+                    <textarea
+                      rows={3}
+                      placeholder="Customer feedback text"
+                      value={newReview.feedback}
+                      onChange={(e) => setNewReview({ ...newReview, feedback: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                    />
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1">Review Screenshot / Project Photo (optional)</label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleImageFileUpload(e.target.files?.[0], (url) => setNewReview({ ...newReview, projectImage: url }))}
+                        className="text-xs"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!newReview.feedback.trim()) return;
+                        setReviewsList([{ ...newReview, id: Date.now() }, ...reviewsList]);
+                        setNewReview({ customerName: "", location: "", feedback: "", projectImage: "" });
+                        showAdminNotification("Review added! Click 'Save & Publish Live'.");
+                      }}
+                      className="w-full py-3 rounded-xl bg-[#1769D2] text-white font-bold text-sm"
+                    >
+                      Add Review
+                    </button>
+                  </div>
+                  <div className="lg:col-span-7 space-y-3">
+                    {reviewsList.map((rev, idx) => (
+                      <div key={rev.id || idx} className="bg-white rounded-2xl border border-slate-200 p-4 flex items-start justify-between gap-4">
+                        <div>
+                          <div className="font-bold text-sm text-[#071B3A]">{rev.customerName || "Homeowner"} {rev.location ? `(${rev.location})` : ""}</div>
+                          <p className="text-xs text-slate-600 mt-1">"{rev.feedback}"</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setReviewsList(reviewsList.filter((_, i) => i !== idx))}
+                          className="text-xs font-bold text-red-600 shrink-0"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      };
+
+      // HOMEPAGE (ALL 16 SECTIONS)
+      const renderHomePage = () => (
+        <div>
+          {/* SECTION 1: HERO */}
+          <section className="relative bg-gradient-to-br from-[#071B3A] via-[#0B2754] to-[#1769D2] text-white overflow-hidden">
+            <div
+              className="absolute inset-0 opacity-15 pointer-events-none"
+              style={{
+                backgroundImage: "linear-gradient(to right, rgba(255,255,255,0.15) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.15) 1px, transparent 1px)",
+                backgroundSize: "44px 44px"
+              }}
+            />
+            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <MotionReveal direction="up" className="lg:col-span-7 space-y-6">
+                  <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-blue-100">
+                    <LucideIcon name="sparkles" className="w-3.5 h-3.5 text-[#F07800]" />
+                    <span>Architecture & House Planning Across India</span>
+                  </div>
+
+                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]">
+                    Strong Base. <span className="text-[#F07800]">Limitless Udaan.</span>
+                  </h1>
+
+                  <p className="text-lg sm:text-xl text-blue-100 font-medium max-w-xl">
+                    Your Dream Home, Our Design Expertise.
+                  </p>
+
+                  <div className="flex flex-wrap gap-3 pt-1">
+                    {["Affordable House Plans", "Vastu-Conscious Designs", "2D, 3D & Structural Drawings"].map((badge) => (
+                      <span key={badge} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-xs sm:text-sm font-semibold border border-white/10">
+                        <LucideIcon name="check" className="w-4 h-4 text-[#F07800]" /> {badge}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-4 pt-3">
+                    <button
+                      onClick={() => navigateTo("custom-plan")}
+                      className="px-7 py-4 rounded-xl bg-[#F07800] hover:bg-orange-600 text-white font-bold text-base shadow-lg flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5"
+                    >
+                      <span>Get Your Custom Plan</span>
+                      <LucideIcon name="arrow-right" className="w-5 h-5" />
+                    </button>
+                    <button
+                      onClick={() => navigateTo("ready-made-plans")}
+                      className="px-7 py-4 rounded-xl bg-white hover:bg-blue-50 text-[#071B3A] font-bold text-base shadow-lg flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5"
+                    >
+                      <span>Explore Ready-Made Plans</span>
+                    </button>
+                  </div>
+                </MotionReveal>
+
+                <MotionReveal delay={150} direction="left" className="lg:col-span-5">
+                  <div className="bg-white/10 backdrop-blur-md p-3 rounded-3xl border border-white/20 shadow-2xl">
+                    <div className="rounded-2xl overflow-hidden bg-white">
+                      <ArchitecturalVisual type="3d" plan={readyMadeList[0]} customImageUrl={siteImages.heroImage} className="h-64 sm:h-80" />
+                      <div className="p-4 bg-white text-[#071B3A] flex items-center justify-between">
+                        <div>
+                          <span className="text-[11px] font-bold uppercase text-[#1769D2]">Featured Architectural Concept</span>
+                          <div className="font-extrabold text-sm">Modern Vastu-Aligned Residence</div>
+                        </div>
+                        <span className="px-3 py-1 rounded-lg bg-[#F5F8FF] text-[#1769D2] text-xs font-extrabold">
+                          From ₹{packagesList[0]?.rate || 2}/sq.ft.
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </MotionReveal>
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 2: ARCHITECTURAL SHOWCASE */}
+          <section className="py-14 sm:py-16 bg-white border-b border-slate-100">
+            <MotionReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#1769D2]">Design Gallery</span>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#071B3A] mt-1">Architectural Showcase</h2>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setShowcasePaused(!showcasePaused)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:text-[#1769D2]"
+                  >
+                    {showcasePaused ? "Resume Auto-Slide" : "Pause Auto-Slide"}
+                  </button>
+                  <button
+                    onClick={() => setShowcaseIndex((prev) => (prev - 1 + showcaseSlides.length) % showcaseSlides.length)}
+                    className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-[#071B3A]"
+                  >
+                    <LucideIcon name="chevron-left" className="w-5 h-5" />
+                  </button>
+                  <button
+                    onClick={() => setShowcaseIndex((prev) => (prev + 1) % showcaseSlides.length)}
+                    className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-[#071B3A]"
+                  >
+                    <LucideIcon name="chevron-right" className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              <div
+                onMouseEnter={() => setShowcasePaused(true)}
+                onMouseLeave={() => setShowcasePaused(false)}
+                className="bg-[#F5F8FF] rounded-3xl border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center shadow-sm"
+              >
+                <div className="lg:col-span-7">
+                  <ArchitecturalVisual type="3d" plan={showcaseSlides[showcaseIndex]} className="h-64 sm:h-80" />
+                </div>
+                <div className="lg:col-span-5 p-6 sm:p-10 space-y-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#1769D2]/10 text-[#1769D2] text-xs font-extrabold">
+                    <span>{showcaseSlides[showcaseIndex].id}</span>
+                    <span>•</span>
+                    <span>{showcaseSlides[showcaseIndex].facing} Facing</span>
+                  </div>
+                  <h3 className="text-2xl font-extrabold text-[#071B3A]">{showcaseSlides[showcaseIndex].name}</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">{showcaseSlides[showcaseIndex].description}</p>
+                  <div className="text-xs font-bold text-slate-500">
+                    Plot Size: {showcaseSlides[showcaseIndex].plotLength} ft × {showcaseSlides[showcaseIndex].plotWidth} ft
+                  </div>
+                  <div className="pt-2 flex items-center gap-3">
+                    <button
+                      onClick={() => navigateTo("ready-made-detail", showcaseSlides[showcaseIndex].slug)}
+                      className="px-5 py-3 rounded-xl bg-[#1769D2] hover:bg-[#071B3A] text-white text-xs font-bold"
+                    >
+                      Inspect 2D & 3D Views
+                    </button>
+                    <div className="flex gap-1.5 ml-auto">
+                      {showcaseSlides.map((_, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => setShowcaseIndex(idx)}
+                          className={`h-2 rounded-full transition-all ${showcaseIndex === idx ? "w-6 bg-[#F07800]" : "w-2 bg-slate-300"}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </MotionReveal>
+          </section>
+
+          {/* SECTION 3: TWO MAIN CUSTOMER JOURNEYS */}
+          <section className="py-16 sm:py-20 bg-[#F5F8FF]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <MotionReveal className="text-center max-w-2xl mx-auto mb-12">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#F07800]">Choose Your Path</span>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#071B3A] mt-1">Two Simple Ways to Get Your Plan</h2>
+              </MotionReveal>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <MotionReveal delay={60}>
+                  <div className="h-full bg-white rounded-3xl p-8 sm:p-10 border-2 border-[#1769D2]/20 hover:border-[#1769D2] shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+                    <div>
+                      <div className="w-12 h-12 rounded-2xl bg-[#1769D2]/10 text-[#1769D2] flex items-center justify-center mb-5">
+                        <LucideIcon name="sliders" className="w-6 h-6" />
+                      </div>
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#1769D2]">Tailored For Your Plot</span>
+                      <h3 className="text-2xl font-extrabold text-[#071B3A] mt-1">Custom House Plan</h3>
+                      <ul className="mt-5 space-y-3 text-sm text-slate-600">
+                        <li className="flex items-center gap-2.5"><LucideIcon name="check-circle-2" className="w-4 h-4 text-[#1769D2]" /> Customized according to your exact plot dimensions</li>
+                        <li className="flex items-center gap-2.5"><LucideIcon name="check-circle-2" className="w-4 h-4 text-[#1769D2]" /> Instant dynamic price calculator & coupon support</li>
+                        <li className="flex items-center gap-2.5"><LucideIcon name="check-circle-2" className="w-4 h-4 text-[#1769D2]" /> Flexible 2D, 3D & Structural package selection</li>
+                        <li className="flex items-center gap-2.5"><LucideIcon name="check-circle-2" className="w-4 h-4 text-[#1769D2]" /> Direct WhatsApp enquiry with first 2 revisions free</li>
+                      </ul>
+                    </div>
+                    <button
+                      onClick={() => navigateTo("custom-plan")}
+                      className="mt-8 w-full py-4 px-6 rounded-xl bg-[#1769D2] hover:bg-[#071B3A] text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-colors"
+                    >
+                      <span>Get Your Custom Plan</span>
+                      <LucideIcon name="arrow-right" className="w-4 h-4" />
+                    </button>
+                  </div>
+                </MotionReveal>
+
+                <MotionReveal delay={140}>
+                  <div className="h-full bg-white rounded-3xl p-8 sm:p-10 border-2 border-[#F07800]/20 hover:border-[#F07800] shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+                    <div>
+                      <div className="w-12 h-12 rounded-2xl bg-[#F07800]/10 text-[#F07800] flex items-center justify-center mb-5">
+                        <LucideIcon name="eye" className="w-6 h-6" />
+                      </div>
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#F07800]">24-Hour Express Delivery</span>
+                      <h3 className="text-2xl font-extrabold text-[#071B3A] mt-1">Ready-Made House Plans</h3>
+                      <ul className="mt-5 space-y-3 text-sm text-slate-600">
+                        <li className="flex items-center gap-2.5"><LucideIcon name="check-circle-2" className="w-4 h-4 text-[#F07800]" /> Browse curated, Vastu-conscious designs</li>
+                        <li className="flex items-center gap-2.5"><LucideIcon name="check-circle-2" className="w-4 h-4 text-[#F07800]" /> Transparent fixed prices across 3 drawing options</li>
+                        <li className="flex items-center gap-2.5"><LucideIcon name="check-circle-2" className="w-4 h-4 text-[#F07800]" /> Interactive 2D floor plan & 3D elevation preview</li>
+                        <li className="flex items-center gap-2.5"><LucideIcon name="check-circle-2" className="w-4 h-4 text-[#F07800]" /> Fast WhatsApp ordering with delivery within 24 hours</li>
+                      </ul>
+                    </div>
+                    <button
+                      onClick={() => navigateTo("ready-made-plans")}
+                      className="mt-8 w-full py-4 px-6 rounded-xl bg-[#F07800] hover:bg-orange-600 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-colors"
+                    >
+                      <span>Explore Ready-Made Plans</span>
+                      <LucideIcon name="arrow-right" className="w-4 h-4" />
+                    </button>
+                  </div>
+                </MotionReveal>
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 4: OUR SERVICES */}
+          {renderServicesSection(false)}
+
+          {/* SECTION 5: OUR THREE PACKAGES */}
+          <section className="py-16 sm:py-20 bg-[#F5F8FF]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <MotionReveal className="text-center max-w-2xl mx-auto mb-12">
+                <span className="inline-block px-3 py-1 rounded-full bg-[#1769D2]/10 text-[#1769D2] text-xs font-bold uppercase tracking-wider mb-3">
+                  Transparent Per-Sq.Ft. Rates
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#071B3A]">Our Three Custom Packages</h2>
+                <p className="mt-3 text-slate-600 text-sm sm:text-base">
+                  Affordable base pricing with clear minimum and maximum caps. Select a package to launch the calculator.
+                </p>
+              </MotionReveal>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {packagesList.map((pkg, idx) => (
+                  <MotionReveal key={pkg.id} delay={idx * 90}>
+                    <div
+                      className={`h-full rounded-3xl p-8 bg-white flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 ${
+                        pkg.popular
+                          ? "border-2 border-[#F07800] shadow-xl relative ring-4 ring-[#F07800]/10"
+                          : "border border-slate-200 shadow-sm hover:shadow-lg"
+                      }`}
+                    >
+                      {pkg.popular && (
+                        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#F07800] text-white text-xs font-extrabold uppercase tracking-wider shadow-sm whitespace-nowrap">
+                          ★ Most Popular
+                        </span>
+                      )}
+                      <div>
+                        <span className="text-xs font-bold uppercase tracking-wider text-[#1769D2]">{pkg.badge}</span>
+                        <h3 className="text-2xl font-extrabold text-[#071B3A] mt-1">{pkg.name}</h3>
+                        <div className="mt-4 flex items-baseline gap-1">
+                          <span className="text-4xl font-extrabold text-[#1769D2]">₹{pkg.rate}</span>
+                          <span className="text-sm font-bold text-slate-500">/ sq.ft.</span>
+                        </div>
+                        <div className="mt-2 inline-block px-3 py-1 rounded-lg bg-[#F5F8FF] text-xs font-bold text-[#071B3A]">
+                          Minimum ₹{pkg.minPrice.toLocaleString('en-IN')} • Maximum ₹{pkg.maxPrice.toLocaleString('en-IN')}
+                        </div>
+                        <p className="mt-4 text-sm text-slate-600">{pkg.description}</p>
+
+                        <ul className="mt-6 space-y-3 border-t border-slate-100 pt-6 text-sm text-slate-700">
+                          {pkg.features.map((feat) => (
+                            <li key={feat} className="flex items-start gap-2.5">
+                              <LucideIcon name="check" className="w-4 h-4 text-[#1769D2] mt-0.5" />
+                              <span>{feat}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <button
+                        onClick={() => handleSelectPackageFromHome(pkg.id)}
+                        className={`mt-8 w-full py-3.5 px-5 rounded-xl font-bold text-sm transition-all ${
+                          pkg.popular ? "bg-[#F07800] hover:bg-orange-600 text-white shadow-md" : "bg-[#1769D2] hover:bg-[#071B3A] text-white"
+                        }`}
+                      >
+                        Select Package
+                      </button>
+                    </div>
+                  </MotionReveal>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 6: FEATURED HOUSE DESIGNS */}
+          <section className="py-16 sm:py-20 bg-white">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <MotionReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#F07800]">Ready-Made Collection</span>
+                  <h2 className="text-3xl sm:text-4xl font-extrabold text-[#071B3A] mt-1">Featured House Designs</h2>
+                </div>
+                <button
+                  onClick={() => navigateTo("ready-made-plans")}
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1769D2] hover:underline"
+                >
+                  <span>View All Ready-Made Plans</span>
+                  <LucideIcon name="arrow-right" className="w-4 h-4" />
+                </button>
+              </MotionReveal>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {readyMadeList.filter(p => p.featured).slice(0, 4).map((plan, idx) => (
+                  <MotionReveal key={plan.id} delay={idx * 75}>
+                    <div className="h-full bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden flex flex-col justify-between group">
+                      <div>
+                        <ArchitecturalVisual type="3d" plan={plan} className="h-44" />
+                        <div className="p-5">
+                          <div className="flex items-center justify-between text-xs font-bold text-[#1769D2]">
+                            <span>{plan.id}</span>
+                            <span>{plan.facing} Facing</span>
+                          </div>
+                          <h3 className="text-base font-extrabold text-[#071B3A] mt-1">{plan.name}</h3>
+                          <p className="text-xs text-slate-500 mt-1">{plan.plotLength} ft × {plan.plotWidth} ft</p>
+                        </div>
+                      </div>
+                      <div className="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <div>
+                          <span className="text-[10px] text-slate-400 block">Starting at</span>
+                          <span className="text-base font-extrabold text-[#071B3A]">₹{plan.price2D.toLocaleString('en-IN')}</span>
+                        </div>
+                        <button
+                          onClick={() => navigateTo("ready-made-detail", plan.slug)}
+                          className="px-3.5 py-2 rounded-xl bg-[#1769D2] hover:bg-[#071B3A] text-white text-xs font-bold transition-colors"
+                        >
+                          View Details
+                        </button>
+                      </div>
+                    </div>
+                  </MotionReveal>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 7: WHY CHOOSE UDAANBASE? */}
+          <section className="py-16 sm:py-20 bg-[#071B3A] text-white">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <MotionReveal className="text-center max-w-2xl mx-auto mb-12">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#F07800]">Built On Trust</span>
+                <h2 className="text-3xl sm:text-4xl font-extrabold mt-1">Why Choose UdaanBase?</h2>
+              </MotionReveal>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[
+                  { title: "Affordable House Planning", desc: "Transparent per-sq.ft. pricing with clear minimum and maximum limits for every budget." },
+                  { title: "Vastu-Conscious Approach", desc: "Balanced orientation and room placement aligned with traditional Vastu principles." },
+                  { title: "Customized Design Solutions", desc: "Plans crafted specifically for your plot measurements, facing, and floor count." },
+                  { title: "Modern Elevations", desc: "Clean, contemporary 3D front exteriors that give your home timeless curb appeal." },
+                  { title: "Practical Planning", desc: "Zero wasted space with smart ventilation, natural lighting, and functional flow." },
+                  { title: "Personal Customer Support", desc: "Direct, responsive communication with our team on WhatsApp from start to delivery." }
+                ].map((item, idx) => (
+                  <MotionReveal key={item.title} delay={idx * 65}>
+                    <div className="h-full p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all">
+                      <LucideIcon name="check-circle-2" className="w-6 h-6 text-[#F07800] mb-3" />
+                      <h3 className="text-lg font-extrabold">{item.title}</h3>
+                      <p className="text-sm text-blue-100/80 mt-1.5 leading-relaxed">{item.desc}</p>
+                    </div>
+                  </MotionReveal>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 8, 9, 10 */}
+          {renderHowItWorksSection(false)}
+          {renderPortfolioSection(false)}
+          {renderReviewsSection(false)}
+
+          {/* SECTION 11 & 12: DELIVERY TIMELINES & OUR PROMISE */}
+          <section className="py-16 sm:py-20 bg-[#F5F8FF]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <MotionReveal delay={40}>
+                  <div className="h-full bg-white rounded-3xl p-7 sm:p-9 border border-slate-200 shadow-sm">
+                    <div className="flex items-center gap-2.5 text-[#1769D2] font-bold text-xs uppercase tracking-wider mb-2">
+                      <LucideIcon name="clock" className="w-4 h-4" /> Fast Turnaround
+                    </div>
+                    <h2 className="text-2xl font-extrabold text-[#071B3A] mb-5">Delivery Timelines</h2>
+                    <div className="divide-y divide-slate-100 text-sm">
+                      {[
+                        { pkg: packagesList[0]?.name || "Basic 2D Plan (Only Naksha)", time: "Up to 2 days" },
+                        { pkg: packagesList[1]?.name || "3D Design Package", time: "Up to 5 days" },
+                        { pkg: packagesList[2]?.name || "Complete Structural Package", time: "Up to 7 days" },
+                        { pkg: "Ready-Made Plan", time: "Within 24 hours" }
+                      ].map((row) => (
+                        <div key={row.pkg} className="py-3.5 flex items-center justify-between">
+                          <span className="font-bold text-[#071B3A]">{row.pkg}</span>
+                          <span className="px-3 py-1 rounded-lg bg-[#1769D2]/10 text-[#1769D2] font-extrabold text-xs">
+                            {row.time}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-4 text-xs text-slate-500">
+                      * Delivery timelines depend on formal order confirmation and receipt of all necessary plot details.
+                    </p>
+                  </div>
+                </MotionReveal>
+
+                <MotionReveal delay={120}>
+                  <div className="h-full bg-white rounded-3xl p-7 sm:p-9 border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center gap-2.5 text-[#F07800] font-bold text-xs uppercase tracking-wider mb-2">
+                        <LucideIcon name="shield-check" className="w-4 h-4" /> Customer Commitment
+                      </div>
+                      <h2 className="text-2xl font-extrabold text-[#071B3A] mb-5">Our Promise</h2>
+                      <ul className="space-y-3.5 text-sm text-slate-700">
+                        {[
+                          "Affordable and transparent pricing",
+                          "Clear delivery timelines",
+                          "Two free revisions included on custom plans",
+                          "Personal support through WhatsApp",
+                          "No hidden charges"
+                        ].map((promise) => (
+                          <li key={promise} className="flex items-center gap-3">
+                            <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                              <LucideIcon name="check" className="w-3.5 h-3.5" />
+                            </span>
+                            <span className="font-semibold">{promise}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">
+                      Additional revisions beyond the first two carry a 5–10% charge based on scope and complexity, confirmed beforehand.
+                    </div>
+                  </div>
+                </MotionReveal>
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 13: ABOUT UDAANBASE */}
+          <section className="py-16 sm:py-20 bg-white">
+            <MotionReveal className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+              <span className="inline-block px-3 py-1 rounded-full bg-[#1769D2]/10 text-[#1769D2] text-xs font-bold uppercase tracking-wider mb-3">
+                Who We Are
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#071B3A]">About UdaanBase</h2>
+              <p className="mt-4 text-slate-600 text-base sm:text-lg max-w-3xl mx-auto leading-relaxed">
+                UdaanBase is an architecture and house-planning startup offering affordable, practical, modern and Vastu-conscious residential design solutions. We focus on helping homeowners across India turn their house-building ideas into thoughtfully planned designs.
+              </p>
+
+              <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
+                {BRAND_CONFIG.coFounders.map((founder) => (
+                  <div key={founder.name} className="p-6 rounded-2xl bg-[#F5F8FF] border border-slate-200 flex items-center gap-4 text-left">
+                    <div className="w-12 h-12 rounded-xl bg-[#071B3A] text-white font-extrabold flex items-center justify-center text-lg shrink-0">
+                      {founder.name.charAt(0)}
+                    </div>
+                    <div>
+                      <div className="text-base font-extrabold text-[#071B3A]">{founder.name}</div>
+                      <div className="text-xs font-bold text-[#1769D2]">{founder.role}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </MotionReveal>
+          </section>
+
+          {/* SECTION 14 & 15 */}
+          {renderFaqsSection(false)}
+          {renderContactSection(false)}
+        </div>
+      );
+
+      // FOOTER
+      const renderFooter = () => (
+        <footer className="bg-[#071B3A] text-slate-300 pt-14 pb-24 sm:pb-14 border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-10 border-b border-white/10">
+              <div className="space-y-4">
+                <UdaanBaseLogo lightText />
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Affordable, practical, modern and Vastu-conscious residential house planning, 3D elevations, and structural drawings across India.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-white font-bold text-sm uppercase tracking-wider mb-4">Quick Links</h3>
+                <ul className="space-y-2.5 text-xs">
+                  {[
+                    { id: "home", label: "Home" },
+                    { id: "custom-plan", label: "Get Your Custom Plan" },
+                    { id: "ready-made-plans", label: "Explore Ready-Made Plans" },
+                    { id: "how-it-works", label: "How It Works" },
+                    { id: "portfolio", label: "Our Portfolio" },
+                    { id: "reviews", label: "Customer Reviews" },
+                    { id: "faqs", label: "FAQs" }
+                  ].map((link) => (
+                    <li key={link.id}>
+                      <button onClick={() => navigateTo(link.id)} className="hover:text-[#F07800] transition-colors">
+                        {link.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="text-white font-bold text-sm uppercase tracking-wider mb-4">Services & Legal</h3>
+                <ul className="space-y-2.5 text-xs">
+                  <li><button onClick={() => navigateTo("services")} className="hover:text-[#F07800]">2D Floor Planning</button></li>
+                  <li><button onClick={() => navigateTo("services")} className="hover:text-[#F07800]">3D Front Elevation</button></li>
+                  <li><button onClick={() => navigateTo("services")} className="hover:text-[#F07800]">Structural Drawings</button></li>
+                  <li className="pt-2 border-t border-white/10">
+                    <button onClick={() => navigateTo("terms-and-conditions")} className="hover:text-[#F07800]">Terms & Conditions</button>
+                  </li>
+                  <li>
+                    <button onClick={() => navigateTo("privacy-policy")} className="hover:text-[#F07800]">Privacy Policy</button>
+                  </li>
+                  <li>
+                    <button onClick={() => navigateTo("admin")} className="hover:text-[#F07800] inline-flex items-center gap-1 text-slate-400">
+                      <LucideIcon name="lock" className="w-3 h-3" /> Admin Panel
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="text-white font-bold text-sm uppercase tracking-wider mb-4">Connect With Us</h3>
+                <ul className="space-y-2.5 text-xs">
+                  <li>
+                    <a href={BRAND_CONFIG.contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#25D366] font-semibold">
+                      WhatsApp: {BRAND_CONFIG.contact.whatsappDisplay}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={`mailto:${BRAND_CONFIG.contact.email}`} className="hover:text-[#F07800]">
+                      Email: {BRAND_CONFIG.contact.email}
+                    </a>
+                  </li>
+                  <li className="pt-2 text-slate-400">Instagram: <span className="text-white font-semibold">{BRAND_CONFIG.contact.instagramHandle}</span></li>
+                  <li className="text-slate-400">Facebook: <span className="text-white font-semibold">{BRAND_CONFIG.contact.instagramHandle}</span></li>
+                  <li className="text-slate-400">YouTube: <span className="text-white font-semibold">{BRAND_CONFIG.contact.youtubeChannel}</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+              <p>© {new Date().getFullYear()} UdaanBase. All rights reserved.</p>
+              <p>Strong Base. Limitless Udaan.</p>
+            </div>
+          </div>
+        </footer>
+      );
+
+      // FLOATING WHATSAPP BUTTON
+      const renderFloatingWhatsApp = () => (
+        <a
+          href={BRAND_CONFIG.contact.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat with UdaanBase on WhatsApp"
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 px-4 py-3.5 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-sm shadow-xl transition-transform hover:scale-105"
+        >
+          <LucideIcon name="phone" className="w-5 h-5" />
+          <span className="hidden sm:inline">Chat on WhatsApp</span>
+        </a>
+      );
+
+      return (
+        <div className="min-h-screen flex flex-col bg-[#F5F8FF] text-[#071B3A]">
+          {renderHeader()}
+          <main className="flex-1">
+            {activePage === "home" && renderHomePage()}
+            {activePage === "custom-plan" && renderCustomPlanPage()}
+            {activePage === "ready-made-plans" && renderReadyMadePlansPage()}
+            {activePage === "ready-made-detail" && renderReadyMadeDetailPage()}
+            {activePage === "services" && renderServicesSection(true)}
+            {activePage === "portfolio" && renderPortfolioSection(true)}
+            {activePage === "how-it-works" && renderHowItWorksSection(true)}
+            {activePage === "reviews" && renderReviewsSection(true)}
+            {activePage === "faqs" && renderFaqsSection(true)}
+            {activePage === "contact" && renderContactSection(true)}
+            {activePage === "terms-and-conditions" && renderTermsPage()}
+            {activePage === "privacy-policy" && renderPrivacyPage()}
+            {activePage === "admin" && renderAdminPanelPage()}
+          </main>
+          {renderFooter()}
+          {renderFloatingWhatsApp()}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>

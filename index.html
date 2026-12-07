@@ -770,11 +770,28 @@ Please guide me regarding the order process.`;
           }
         };
         const verifySession = async () => {
-          const { data } = await window.ubSupabase.auth.getSession();
+          const { data, error: sessionError } = await window.ubSupabase.auth.getSession();
+          if (sessionError) {
+            console.error("UdaanBase session restore error:", sessionError.message);
+            return;
+          }
           if (!alive || !data?.session?.user) return;
-          const { data: adminRow, error } = await window.ubSupabase
-            .from("admin_users").select("user_id").eq("user_id", data.session.user.id).maybeSingle();
-          if (alive && !error && adminRow) setAdminAuthenticated(true);
+
+          try {
+            const { data: isAdmin, error: adminError } = await window.ubSupabase.rpc("is_ub_admin");
+            if (adminError) throw adminError;
+
+            if (!alive) return;
+            if (isAdmin === true) {
+              setAdminAuthenticated(true);
+            } else {
+              setAdminAuthenticated(false);
+              await window.ubSupabase.auth.signOut();
+            }
+          } catch (err) {
+            console.error("UdaanBase admin session verification error:", err.message);
+            if (alive) setAdminAuthenticated(false);
+          }
         };
         loadWebsiteContent();
         verifySession();
@@ -2167,16 +2184,25 @@ Please guide me regarding the order process.`;
               email: adminEmailInput.trim(), password: adminPasswordInput
             });
             if (error) throw error;
-            const { data: adminRow, error: adminError } = await window.ubSupabase
-              .from("admin_users").select("user_id").eq("user_id", data.user.id).maybeSingle();
-            if (adminError || !adminRow) {
-              await window.ubSupabase.auth.signOut();
+            if (!data?.user) {
+              throw new Error("Login succeeded, but Supabase did not return a user session. Please try again.");
+            }
+
+            // Verify admin permissions through the database function (uses the current authenticated session).
+            const { data: isAdmin, error: adminError } = await window.ubSupabase.rpc("is_ub_admin");
+            if (adminError) {
+              throw new Error(`Admin verification failed: ${adminError.message}`);
+            }
+            if (isAdmin !== true) {
               throw new Error("This account is not authorized as a UdaanBase admin.");
             }
+
             setAdminAuthenticated(true);
             setAdminLoginError("");
             setAdminPasswordInput("");
           } catch (err) {
+            await window.ubSupabase.auth.signOut();
+            setAdminAuthenticated(false);
             setAdminLoginError(err.message || "Login failed. Please check your email and password.");
           }
         };

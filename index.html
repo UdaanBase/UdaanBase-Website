@@ -47,42 +47,6 @@
   <style>
     html { scroll-behavior: smooth; }
     body { font-family: 'Inter', sans-serif; }
-    /* UdaanBase 2027 — full-site festive celebration layer */
-    :root { --ub-gold:#ffd166; --ub-coral:#ff6b6b; --ub-violet:#8b5cf6; --ub-cyan:#38bdf8; }
-    body { background-color:#f4f7ff; background-image:radial-gradient(ellipse at 4% 8%,rgba(255,209,102,.17),transparent 27%),radial-gradient(ellipse at 96% 14%,rgba(139,92,246,.10),transparent 28%),radial-gradient(ellipse at 50% 92%,rgba(56,189,248,.10),transparent 34%); }
-    body::before, body::after { content:""; position:fixed; z-index:2; pointer-events:none; width:190px; height:190px; border-radius:50%; filter:blur(44px); opacity:.22; }
-    body::before { top:12%; left:-130px; background:#fbbf24; animation:ubAmbient 11s ease-in-out infinite alternate; }
-    body::after { right:-135px; bottom:8%; background:#8b5cf6; animation:ubAmbient 13s ease-in-out infinite alternate-reverse; }
-    @keyframes ubAmbient { from { transform:translateY(-20px) scale(.85); } to { transform:translateY(65px) scale(1.25); } }
-    @keyframes ubTwinkle { 0%,100%{opacity:.25;transform:scale(.65) rotate(0)} 50%{opacity:1;transform:scale(1.25) rotate(35deg)} }
-    @keyframes ubOrbit { from{transform:rotate(0) translateX(8px) rotate(0)} to{transform:rotate(360deg) translateX(8px) rotate(-360deg)} }
-    @keyframes ubRibbonWave { 0%,100%{transform:rotate(-3deg) translateY(0)} 50%{transform:rotate(3deg) translateY(-7px)} }
-    @keyframes ubFirework { 0%{transform:scale(.15);opacity:0} 18%{opacity:1} 100%{transform:scale(1.25);opacity:0} }
-    .ub-celebration-layer { position:fixed; inset:0; z-index:45; pointer-events:none; overflow:hidden; }
-    .ub-global-confetti { position:absolute; top:-18px; width:7px; height:13px; border-radius:2px; animation:ubConfettiFall var(--duration) linear infinite; animation-delay:var(--delay); opacity:.8; }
-    .ub-global-star { position:absolute; color:var(--star); font-size:var(--size); text-shadow:0 0 12px currentColor; animation:ubTwinkle var(--speed) ease-in-out infinite; animation-delay:var(--delay); }
-    .ub-celebration-corner { position:fixed; z-index:46; pointer-events:none; top:92px; right:12px; width:92px; height:92px; display:grid; place-items:center; border:1px solid rgba(255,209,102,.65); border-radius:50%; color:#fff; background:radial-gradient(circle at 35% 25%,#ffdf8a,#f59e0b 45%,#7c2d12 100%); box-shadow:0 8px 30px rgba(180,83,9,.28),inset 0 0 0 5px rgba(255,255,255,.16); animation:ubRibbonWave 4s ease-in-out infinite; }
-    .ub-celebration-corner strong { font-size:23px; line-height:1; font-weight:1000; text-shadow:0 2px 5px #78350f; }
-    .ub-celebration-corner small { display:block; font-size:8px; letter-spacing:.22em; font-weight:900; text-align:center; }
-    .ub-festive-side { position:fixed; z-index:44; pointer-events:none; top:38%; left:8px; writing-mode:vertical-rl; transform:rotate(180deg); padding:12px 7px; border-radius:0 12px 12px 0; color:#fff; font-size:9px; font-weight:900; letter-spacing:.2em; background:linear-gradient(180deg,#7c3aed,#db2777,#f59e0b); box-shadow:0 6px 20px #7c3aed33; }
-    .ub-newyear-shimmer { background-size:200% 100%; animation:ubShimmer 3s linear infinite; }
-    .ub-festive-card { position:relative; isolation:isolate; }
-    .ub-festive-card::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit; background:linear-gradient(120deg,transparent 0%,rgba(255,209,102,.10) 48%,transparent 65%); background-size:220% 100%; opacity:0; transition:opacity .35s; }
-    .ub-festive-card:hover::after { opacity:1; animation:ubShimmer 2s linear infinite; }
-    /* UdaanBase 2027 New Year campaign — additive styling only */
-    @keyframes ubGlow { 0%,100% { box-shadow: 0 0 18px rgba(245,158,11,.18), 0 0 0 1px rgba(245,158,11,.16); } 50% { box-shadow: 0 0 34px rgba(245,158,11,.38), 0 0 0 1px rgba(245,158,11,.38); } }
-    @keyframes ubFloat { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
-    @keyframes ubPop { 0% { opacity:0; transform:translateY(18px) scale(.94); } 100% { opacity:1; transform:translateY(0) scale(1); } }
-    @keyframes ubShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
-    @keyframes ubConfettiFall { 0% { transform:translate3d(0,-12vh,0) rotate(0); opacity:0; } 10% { opacity:1; } 100% { transform:translate3d(var(--drift),110vh,0) rotate(720deg); opacity:0; } }
-    @keyframes ubSparkle { 0%,100% { opacity:.25; transform:scale(.7); } 50% { opacity:1; transform:scale(1.25); } }
-    .ub-newyear-glow { animation: ubGlow 2.8s ease-in-out infinite; }
-    .ub-newyear-float { animation: ubFloat 4s ease-in-out infinite; }
-    .ub-newyear-pop { animation: ubPop .55s cubic-bezier(.2,.8,.2,1) both; }
-    .ub-newyear-shimmer { background-size:200% 100%; animation:ubShimmer 4s linear infinite; }
-    .ub-confetti-piece { position:absolute; top:-12vh; width:7px; height:12px; border-radius:2px; animation:ubConfettiFall var(--duration) linear infinite; animation-delay:var(--delay); }
-    .ub-sparkle { animation:ubSparkle 2s ease-in-out infinite; }
-    @media (prefers-reduced-motion: reduce) { .ub-newyear-glow,.ub-newyear-float,.ub-newyear-pop,.ub-newyear-shimmer,.ub-confetti-piece,.ub-sparkle { animation:none !important; } }
   </style>
 </head>
 <body class="bg-[#F5F8FF] text-[#071B3A] antialiased selection:bg-[#1769D2] selection:text-white">
@@ -263,16 +227,7 @@
       }
     ];
 
-    const COUPONS_CONFIG = [
-      {
-        code: "UB2K27",
-        type: "percentage",
-        value: 27,
-        minOrder: 0,
-        expiresAt: "2027-01-31T23:59:59",
-        active: true
-      }
-    ];
+    const COUPONS_CONFIG = [];
 
     const READY_MADE_PLANS = [
       {
@@ -691,7 +646,6 @@ Please guide me regarding the order process.`;
     // ========================================================================
     function App() {
       const [activePage, setActivePage] = useState("home");
-      const [newYearPopupOpen, setNewYearPopupOpen] = useState(false);
       const [selectedPlanSlug, setSelectedPlanSlug] = useState(READY_MADE_PLANS[0].slug);
       const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -705,11 +659,7 @@ Please guide me regarding the order process.`;
       const [couponsList, setCouponsList] = useState(() => {
         try {
           const saved = localStorage.getItem("ub_couponsList");
-          if (!saved) return COUPONS_CONFIG;
-          const storedCoupons = JSON.parse(saved);
-          const campaignCoupon = COUPONS_CONFIG[0];
-          return storedCoupons.some(c => (c.code || "").toUpperCase() === campaignCoupon.code)
-            ? storedCoupons : [...storedCoupons, campaignCoupon];
+          return saved ? JSON.parse(saved) : COUPONS_CONFIG;
         } catch { return COUPONS_CONFIG; }
       });
       const [readyMadeList, setReadyMadeList] = useState(() => {
@@ -782,23 +732,6 @@ Please guide me regarding the order process.`;
       const [contactError, setContactError] = useState("");
 
       const showcaseSlides = readyMadeList.slice(0, 4);
-
-      useEffect(() => {
-        try {
-          if (!sessionStorage.getItem("ub_2k27_popup_seen")) {
-            const timer = setTimeout(() => setNewYearPopupOpen(true), 1100);
-            return () => clearTimeout(timer);
-          }
-        } catch {
-          const timer = setTimeout(() => setNewYearPopupOpen(true), 1100);
-          return () => clearTimeout(timer);
-        }
-      }, []);
-
-      const closeNewYearPopup = () => {
-        setNewYearPopupOpen(false);
-        try { sessionStorage.setItem("ub_2k27_popup_seen", "1"); } catch {}
-      };
       useEffect(() => {
         if (showcasePaused || activePage !== "home" || showcaseSlides.length === 0) return;
         const timer = setInterval(() => {
@@ -829,11 +762,7 @@ Please guide me regarding the order process.`;
           const v = data?.value;
           if (v && typeof v === "object") {
             if (Array.isArray(v.packagesList)) setPackagesList(v.packagesList);
-            if (Array.isArray(v.couponsList)) {
-              const campaignCoupon = COUPONS_CONFIG[0];
-              const hasCampaignCoupon = v.couponsList.some(c => (c.code || "").toUpperCase() === campaignCoupon.code);
-              setCouponsList(hasCampaignCoupon ? v.couponsList : [...v.couponsList, campaignCoupon]);
-            }
+            if (Array.isArray(v.couponsList)) setCouponsList(v.couponsList);
             if (Array.isArray(v.readyMadeList)) setReadyMadeList(v.readyMadeList);
             if (Array.isArray(v.portfolioItems)) setPortfolioItems(v.portfolioItems);
             if (Array.isArray(v.reviewsList)) setReviewsList(v.reviewsList);
@@ -3505,25 +3434,6 @@ Please guide me regarding the order process.`;
 
       return (
         <div className="min-h-screen flex flex-col bg-[#F5F8FF] text-[#071B3A]">
-          <div className="ub-celebration-layer" aria-hidden="true">
-            {Array.from({length:76},(_,i)=>(
-              <span key={`global-confetti-${i}`} className="ub-global-confetti" style={{left:`${(i*29)%100}%`,background:["#fbbf24","#fb7185","#38bdf8","#a78bfa","#34d399","#f97316"][i%6],"--drift":`${((i%9)-4)*34}px`,"--duration":`${7+(i%8)}s`,"--delay":`${-(i%13)}s`,transform:`rotate(${i*31}deg)`,width:`${5+(i%4)*2}px`,height:`${9+(i%5)*3}px`}} />
-            ))}
-            {Array.from({length:28},(_,i)=>(
-              <span key={`global-star-${i}`} className="ub-global-star" style={{left:`${(i*41+7)%98}%`,top:`${(i*23+5)%96}%`,"--star":["#f59e0b","#8b5cf6","#0ea5e9","#ec4899"][i%4],"--size":`${10+(i%3)*5}px`,"--speed":`${1.8+(i%4)*.7}s`,"--delay":`${-(i%5)}s`}}>✦</span>
-            ))}
-          </div>
-          <div className="ub-celebration-corner" aria-hidden="true"><div><small>HAPPY NEW YEAR</small><strong>2027</strong><small>✦ UDAANBASE ✦</small></div></div>
-          <div className="ub-festive-side" aria-hidden="true">✦ NEW YEAR • FLAT 27% OFF ✦</div>
-          <div className="relative z-50 overflow-hidden bg-gradient-to-r from-[#071B3A] via-[#4c1d95] via-[#123B70] to-[#7c2d12] text-white">
-            <div className="ub-newyear-shimmer max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
-              <span className="text-amber-300 ub-sparkle text-base">✦ ✧ ✦</span>
-              <span className="text-[10px] sm:text-xs font-extrabold tracking-[.16em] uppercase">🎊 UdaanBase New Year 2027 Celebration 🎊</span>
-              <span className="hidden sm:inline text-white/40">|</span>
-              <span className="rounded-full bg-gradient-to-r from-pink-500 via-orange-400 to-amber-300 px-3 py-1 text-[11px] sm:text-xs font-black text-[#1e1b4b] shadow-lg ub-newyear-glow">FLAT 27% OFF ✨</span>
-              <button type="button" onClick={() => setNewYearPopupOpen(true)} className="rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-black tracking-wider text-[#071B3A] hover:bg-amber-300 transition-colors">CODE: UB2K27</button>
-            </div>
-          </div>
           {renderHeader()}
           <main className="flex-1">
             {activePage === "home" && renderHomePage()}
@@ -3542,47 +3452,6 @@ Please guide me regarding the order process.`;
           </main>
           {renderFooter()}
           {renderFloatingWhatsApp()}
-
-          {newYearPopupOpen && (
-            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="UdaanBase New Year 2027 offer">
-              <button type="button" aria-label="Close offer" onClick={closeNewYearPopup} className="absolute inset-0 bg-[#031126]/75 backdrop-blur-sm" />
-              <div className="ub-newyear-pop ub-newyear-glow relative w-full max-w-lg overflow-hidden rounded-[28px] border border-amber-300/50 bg-[#071B3A] text-white shadow-2xl">
-                <div className="absolute inset-0 opacity-25 pointer-events-none" style={{backgroundImage:"radial-gradient(circle at 15% 20%, #FBBF24 0 1px, transparent 2px), radial-gradient(circle at 80% 35%, #60A5FA 0 1px, transparent 2px), radial-gradient(circle at 55% 80%, #F97316 0 1px, transparent 2px)",backgroundSize:"48px 48px,64px 64px,72px 72px"}} />
-                <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-pink-400 via-amber-300 via-cyan-300 to-violet-400" />
-                <div className="absolute -left-16 -top-16 h-44 w-44 rounded-full border-[14px] border-fuchsia-400/15" />
-                <div className="absolute -right-16 -bottom-16 h-52 w-52 rounded-full border-[18px] border-cyan-300/15" />
-                <div className="absolute left-5 top-24 text-3xl text-pink-300 ub-sparkle">✧</div>
-                <div className="absolute right-8 top-28 text-4xl text-cyan-300 ub-sparkle">✦</div>
-                <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                  {Array.from({length:64},(_,i)=>(
-                    <span key={i} className="ub-confetti-piece" style={{left:`${(i*37)%100}%`,background:["#FBBF24","#F97316","#60A5FA","#34D399","#F9A8D4"][i%5],"--drift":`${((i%7)-3)*28}px`,"--duration":`${5+(i%5)}s`,"--delay":`${-(i%8)}s`}} />
-                  ))}
-                </div>
-                <button type="button" onClick={closeNewYearPopup} aria-label="Close" className="absolute right-4 top-4 z-10 rounded-full border border-white/20 bg-white/10 p-2 text-white/80 hover:bg-white/20"><LucideIcon name="x" className="h-4 w-4" /></button>
-                <div className="relative px-6 pb-7 pt-10 sm:px-10 sm:pb-9 sm:pt-12 text-center">
-                  <div className="ub-newyear-float mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-300/40 bg-gradient-to-br from-amber-300 to-orange-500 text-3xl shadow-lg">🎉</div>
-                  <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-fuchsia-300/40 bg-gradient-to-r from-fuchsia-500/20 via-amber-400/20 to-cyan-400/20 px-4 py-2 text-[10px] font-black tracking-[.22em] text-amber-100 shadow-lg">✦ ✨ THE GRAND NEW YEAR CELEBRATION ✨ ✦</div>
-                  <p className="text-[10px] font-black uppercase tracking-[.3em] text-amber-300">A New Year. A New Beginning.</p>
-                  <h2 className="mt-2 bg-gradient-to-r from-white via-amber-200 to-pink-200 bg-clip-text text-4xl sm:text-5xl font-black tracking-tight text-transparent">HELLO 2027!</h2>
-                  <p className="mt-3 text-sm leading-relaxed text-blue-100">Naye saal ki shuruaat apne dream home ke perfect plan ke saath karein.</p>
-                  <div className="mx-auto mt-6 max-w-sm rounded-2xl border border-amber-300/40 bg-white/[.07] p-5">
-                    <p className="text-xs font-bold uppercase tracking-[.2em] text-amber-200">Special New Year Offer</p>
-                    <div className="mt-1 bg-gradient-to-r from-amber-200 via-pink-200 to-cyan-200 bg-clip-text text-6xl font-black text-transparent drop-shadow-lg">27<span className="text-4xl">%</span></div>
-                    <p className="text-sm font-extrabold text-amber-200">FLAT DISCOUNT</p>
-                    <div className="mt-4 flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-amber-300/80 bg-gradient-to-r from-fuchsia-500/20 via-amber-400/15 to-cyan-400/20 px-3 py-3 shadow-[0_0_28px_rgba(251,191,36,.16)]">
-                      <span className="text-xl font-black tracking-[.18em] text-amber-300">UB2K27</span>
-                      <button type="button" onClick={() => { setCouponInput("UB2K27"); setAppliedCoupon(null); setCouponFeedback(null); closeNewYearPopup(); navigateTo("custom-plan"); }} className="rounded-lg bg-amber-400 px-3 py-2 text-[10px] font-black text-[#071B3A] hover:bg-amber-300">USE CODE</button>
-                    </div>
-                    <p className="mt-2 text-[10px] text-blue-200">Apply at checkout on your custom house plan.</p>
-                  </div>
-                  <button type="button" onClick={() => { setCouponInput("UB2K27"); setAppliedCoupon(null); setCouponFeedback(null); closeNewYearPopup(); navigateTo("custom-plan"); }} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 via-orange-400 to-amber-300 px-6 py-4 text-sm font-black text-[#071B3A] shadow-lg transition-transform hover:-translate-y-0.5 hover:shadow-amber-400/20">
-                    CLAIM MY 27% DISCOUNT <LucideIcon name="arrow-right" className="h-4 w-4" />
-                  </button>
-                  <button type="button" onClick={closeNewYearPopup} className="mt-3 text-xs font-semibold text-blue-200 hover:text-white">Maybe later</button>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       );
     }

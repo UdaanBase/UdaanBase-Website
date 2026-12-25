@@ -31,18 +31,6 @@
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-  <!-- Supabase client -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    // Public browser credentials. Database access is protected by Supabase RLS.
-    const UDAANBASE_SUPABASE_URL = "https://ireaouwbcfncdrvzsfmh.supabase.co";
-    const UDAANBASE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4GbRbdxk58kSoBxgUvR5xg_Mp2Yi_Mv";
-    window.ubSupabase = window.supabase.createClient(
-      UDAANBASE_SUPABASE_URL,
-      UDAANBASE_SUPABASE_PUBLISHABLE_KEY
-    );
-  </script>
-
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -299,178 +287,84 @@
     // ========================================================================
     // SELF-BUILDING ARCHITECTURAL HERO BLUEPRINT (AUTO-DRAWS ON ENTRY)
     // ========================================================================
-    function AutoBuildingHouseHero({ customImageUrl = "" }) {
-      const [buildKey, setBuildKey] = useState(0);
-
-      if (customImageUrl) {
-        return (
-          <div className="relative rounded-3xl overflow-hidden border border-sky-400/30 shadow-[0_30px_90px_-15px_rgba(23,105,210,0.55)] tilt-preview">
-            <img src={customImageUrl} alt="UdaanBase Featured 3D Render" className="w-full h-72 sm:h-96 object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#030A18]/90 via-transparent to-transparent" />
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#F07800]">Featured Concept</span>
-                <div className="text-base font-extrabold text-white">Modern Vastu Residence</div>
-              </div>
-              <span className="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold text-sky-300">
-                3D Elevation
-              </span>
-            </div>
-          </div>
-        );
-      }
+    function HeroImageShowcase({ imageUrl = "hero.jpg" }) {
+      const [imgFailed, setImgFailed] = useState(false);
 
       return (
-        <div className="relative perspective-stage">
+        <div className="relative perspective-stage max-w-[340px] sm:max-w-[380px] mx-auto w-full">
           {/* Glowing Background Halo */}
-          <div className="absolute -inset-6 bg-gradient-to-tr from-[#1769D2]/40 via-sky-500/20 to-[#F07800]/30 rounded-[2.5rem] blur-3xl animate-pulse-glow pointer-events-none" />
+          <div className="absolute -inset-5 bg-gradient-to-tr from-[#1769D2]/45 via-sky-500/20 to-[#F07800]/35 rounded-[2.5rem] blur-3xl animate-pulse-glow pointer-events-none" />
 
-          <div
-            key={buildKey}
-            className="relative glass-dark rounded-3xl p-4 sm:p-6 border border-sky-400/30 shadow-[0_35px_80px_-15px_rgba(0,0,0,0.85)] tilt-preview"
-          >
-            {/* Top CAD Header Bar */}
-            <div className="flex items-center justify-between mb-3 pb-3 border-b border-sky-400/15">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#F07800] animate-ping" />
-                <span className="text-[11px] font-mono font-bold tracking-widest text-sky-300 uppercase">
-                  LIVE_CAD :: AUTO-BUILDING PLAN
+          <div className="relative glass-dark rounded-[2rem] p-2.5 border border-sky-400/35 shadow-[0_35px_80px_-15px_rgba(0,0,0,0.9)]">
+            {/* 9:16 Vertical Mobile-First Hero Image Container */}
+            <div className="relative aspect-[9/16] w-full rounded-[1.5rem] overflow-hidden bg-[#041026] border border-sky-400/20">
+              {!imgFailed ? (
+                <img
+                  src={imageUrl}
+                  alt="UdaanBase Featured 3D House Design"
+                  onError={() => setImgFailed(true)}
+                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#071B3A] via-[#041026] to-[#020814]">
+                  <div className="w-16 h-16 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 mb-4">
+                    <LucideIcon name="image" className="w-8 h-8" />
+                  </div>
+                  <div className="text-sm font-extrabold text-white">Upload <span className="text-[#F07800]">{imageUrl}</span></div>
+                  <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                    Apna tagda 9:16 house elevation image isi folder me <strong className="text-sky-300">{imageUrl}</strong> naam se save karein.
+                  </p>
+                </div>
+              )}
+
+              {/* Subtle Gradient Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#030A18]/90 via-transparent to-[#030A18]/20 pointer-events-none" />
+
+              {/* Top Pill */}
+              <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+                <span className="px-3 py-1 rounded-full bg-[#030A18]/75 backdrop-blur-md border border-sky-400/30 text-[10px] font-extrabold tracking-widest text-sky-300 uppercase">
+                  9:16 Featured Design
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-[#F07800] text-white text-[10px] font-black uppercase shadow-lg">
+                  Vastu Ready
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setBuildKey((k) => k + 1)}
-                title="Replay Build Animation"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 text-[10px] font-bold transition-colors border border-sky-400/25"
-              >
-                <LucideIcon name="rotate-ccw" className="w-3 h-3" />
-                Replay
-              </button>
-            </div>
 
-            {/* Animated Self-Drawing House SVG */}
-            <div className="relative rounded-2xl bg-[#041026] border border-sky-400/20 overflow-hidden p-2">
-              <svg viewBox="0 0 420 270" className="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <pattern id="heroCadGrid" width="20" height="20" patternUnits="userSpaceOnUse">
-                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(56,189,248,0.12)" strokeWidth="0.7" />
-                  </pattern>
-                  <linearGradient id="wallGlow" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#38BDF8" />
-                    <stop offset="100%" stopColor="#1769D2" />
-                  </linearGradient>
-                  <linearGradient id="roofAmber" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#F07800" />
-                    <stop offset="100%" stopColor="#FBBF24" />
-                  </linearGradient>
-                </defs>
-
-                <rect width="420" height="270" fill="url(#heroCadGrid)" />
-
-                {/* Foundation Platform */}
-                <path
-                  d="M 40 218 L 380 218"
-                  stroke="#38BDF8"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  className="draw-line"
-                />
-
-                {/* Ground Floor Structure Outline */}
-                <path
-                  d="M 75 218 L 75 130 L 235 130 L 235 218"
-                  stroke="url(#wallGlow)"
-                  strokeWidth="3"
-                  strokeLinejoin="round"
-                  className="draw-line draw-delay-1"
-                />
-
-                {/* Upper Duplex Tower */}
-                <path
-                  d="M 225 218 L 225 78 L 345 78 L 345 218"
-                  stroke="#F8FAFC"
-                  strokeWidth="2.8"
-                  strokeLinejoin="round"
-                  className="draw-line draw-delay-2"
-                />
-
-                {/* Architectural Floating Roof Slab */}
-                <path
-                  d="M 55 128 L 250 128 L 250 116 L 55 116 Z"
-                  stroke="url(#roofAmber)"
-                  strokeWidth="2.5"
-                  fill="rgba(240,120,0,0.16)"
-                  className="draw-line draw-delay-2"
-                />
-                <path
-                  d="M 212 76 L 358 76 L 358 64 L 212 64 Z"
-                  stroke="url(#roofAmber)"
-                  strokeWidth="2.5"
-                  fill="rgba(240,120,0,0.22)"
-                  className="draw-line draw-delay-3"
-                />
-
-                {/* Glass Balcony & Windows */}
-                <rect x="92" y="148" width="54" height="36" rx="3" stroke="#38BDF8" strokeWidth="2" fill="rgba(56,189,248,0.15)" className="bp-reveal bp-delay-1" />
-                <line x1="119" y1="148" x2="119" y2="184" stroke="#38BDF8" strokeWidth="1.5" className="bp-reveal bp-delay-1" />
-                <rect x="164" y="160" width="42" height="58" rx="2" stroke="#F07800" strokeWidth="2" fill="rgba(240,120,0,0.18)" className="bp-reveal bp-delay-2" />
-                <rect x="248" y="96" width="38" height="44" rx="2" stroke="#60A5FA" strokeWidth="2" fill="rgba(96,165,250,0.2)" className="bp-reveal bp-delay-2" />
-                <rect x="298" y="96" width="28" height="90" rx="2" stroke="#38BDF8" strokeWidth="1.8" fill="rgba(56,189,248,0.12)" className="bp-reveal bp-delay-3" />
-
-                {/* Vertical Accent Louvers */}
-                <g stroke="#F07800" strokeWidth="2.5" className="bp-reveal bp-delay-3">
-                  <line x1="258" y1="158" x2="258" y2="218" />
-                  <line x1="268" y1="158" x2="268" y2="218" />
-                  <line x1="278" y1="158" x2="278" y2="218" />
-                </g>
-
-                {/* Dimension Lines & Labels */}
-                <g className="bp-reveal bp-delay-3">
-                  <line x1="75" y1="240" x2="345" y2="240" stroke="#94A3B8" strokeWidth="1" strokeDasharray="4 3" />
-                  <text x="210" y="255" fill="#38BDF8" fontSize="11" fontWeight="700" textAnchor="middle" fontFamily="Space Grotesk">
-                    40 FT × 30 FT • VASTU ALIGNED G+1
-                  </text>
-                  <text x="155" y="42" fill="#FBBF24" fontSize="10" fontWeight="700" textAnchor="middle">
-                    3D ELEVATION + 2D NAKSHA
-                  </text>
-                </g>
-              </svg>
-            </div>
-
-            {/* Floating Live Metric Pills */}
-            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl bg-white/5 border border-white/10 p-2">
-                <div className="text-[10px] text-slate-400 uppercase font-bold">Starting</div>
-                <div className="text-sm font-extrabold text-sky-400">₹2/sq.ft.</div>
-              </div>
-              <div className="rounded-xl bg-white/5 border border-white/10 p-2">
-                <div className="text-[10px] text-slate-400 uppercase font-bold">Delivery</div>
-                <div className="text-sm font-extrabold text-[#F07800]">24h – 7d</div>
-              </div>
-              <div className="rounded-xl bg-white/5 border border-white/10 p-2">
-                <div className="text-[10px] text-slate-400 uppercase font-bold">Revisions</div>
-                <div className="text-sm font-extrabold text-emerald-400">2 Free</div>
+              {/* Bottom Metric Pills inside the 9:16 Frame */}
+              <div className="absolute bottom-3 left-3 right-3 grid grid-cols-3 gap-1.5 text-center">
+                <div className="rounded-xl bg-[#030A18]/80 backdrop-blur-md border border-white/15 py-2 px-1">
+                  <div className="text-[9px] text-slate-300 uppercase font-bold">Starting</div>
+                  <div className="text-xs font-extrabold text-sky-400">₹{PACKAGES_DATA[0].rate}/sq.ft.</div>
+                </div>
+                <div className="rounded-xl bg-[#030A18]/80 backdrop-blur-md border border-white/15 py-2 px-1">
+                  <div className="text-[9px] text-slate-300 uppercase font-bold">Delivery</div>
+                  <div className="text-xs font-extrabold text-[#F07800]">24h – 7d</div>
+                </div>
+                <div className="rounded-xl bg-[#030A18]/80 backdrop-blur-md border border-white/15 py-2 px-1">
+                  <div className="text-[9px] text-slate-300 uppercase font-bold">Revisions</div>
+                  <div className="text-xs font-extrabold text-emerald-400">2 Free</div>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Detached Floating Badges */}
-          <div className="hidden sm:flex absolute -top-5 -left-6 glass-dark rounded-2xl px-4 py-2.5 items-center gap-2.5 border border-sky-400/35 shadow-2xl animate-float-slow">
+          <div className="hidden sm:flex absolute top-10 -left-10 glass-dark rounded-2xl px-3.5 py-2.5 items-center gap-2.5 border border-sky-400/35 shadow-2xl animate-float-slow">
             <div className="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center">
               <LucideIcon name="compass" className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[10px] text-slate-400 font-bold uppercase">100% Vastu</div>
+              <div className="text-[9px] text-slate-400 font-bold uppercase">100% Vastu</div>
               <div className="text-xs font-extrabold text-white">Conscious Flow</div>
             </div>
           </div>
 
-          <div className="hidden sm:flex absolute -bottom-5 -right-5 glass-dark rounded-2xl px-4 py-2.5 items-center gap-2.5 border border-[#F07800]/45 shadow-2xl animate-float-delayed">
+          <div className="hidden sm:flex absolute bottom-14 -right-8 glass-dark rounded-2xl px-3.5 py-2.5 items-center gap-2.5 border border-[#F07800]/45 shadow-2xl animate-float-delayed">
             <div className="w-8 h-8 rounded-xl bg-[#F07800]/20 text-[#F07800] flex items-center justify-center">
               <LucideIcon name="layers" className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[10px] text-slate-400 font-bold uppercase">Structural</div>
+              <div className="text-[9px] text-slate-400 font-bold uppercase">Structural</div>
               <div className="text-xs font-extrabold text-white">Ready Drawings</div>
             </div>
           </div>
@@ -479,8 +373,14 @@
     }
 
     // ========================================================================
-    // 1. CENTRALIZED CONFIGURATION, PRICING, COUPONS & DATA
+    // 1. CENTRALIZED CONFIG — YAHAN SE SARE IMAGES, PRICING & PLANS CHANGE KAREIN
+    //    Bas apne images ko main folder me "hero.jpg", "1.jpg", "2.jpg" naam se rakhein!
     // ========================================================================
+    const SITE_MEDIA = {
+      logo: "logo.jpg",
+      heroImage: "hero.jpg" // Homepage ka main 9:16 photo
+    };
+
     const BRAND_CONFIG = {
       name: "UdaanBase",
       tagline: "Strong Base. Limitless Udaan",
@@ -580,7 +480,9 @@
         description: "Practical East-facing layout featuring spacious living area, master suite, kitchen with utility, and dedicated car parking.",
         plotLength: 40, plotWidth: 25, facing: "East", floors: "Ground Floor",
         price2D: 799, price2D3D: 1499, priceComplete: 1999,
-        available: true, featured: true, visualTheme: "modern-warm", image2D: "", image3D: ""
+        available: true, featured: true, visualTheme: "modern-warm",
+        image3D: "1.jpg",
+        image2D: "1-2d.jpg"
       },
       {
         id: "UB-RM-002",
@@ -589,7 +491,9 @@
         description: "Vastu-aligned duplex residence with double-height living lounge, balcony sit-out, and balanced natural ventilation.",
         plotLength: 45, plotWidth: 30, facing: "North", floors: "G+1",
         price2D: 999, price2D3D: 1899, priceComplete: 2499,
-        available: true, featured: true, visualTheme: "royal-contemporary", image2D: "", image3D: ""
+        available: true, featured: true, visualTheme: "royal-contemporary",
+        image3D: "2.jpg",
+        image2D: "2-2d.jpg"
       },
       {
         id: "UB-RM-003",
@@ -598,7 +502,9 @@
         description: "Efficient 2BHK residential plan designed for narrow urban plots with zero wasted corridor space.",
         plotLength: 35, plotWidth: 20, facing: "West", floors: "Ground Floor",
         price2D: 699, price2D3D: 1299, priceComplete: 1799,
-        available: true, featured: true, visualTheme: "minimal-slate", image2D: "", image3D: ""
+        available: true, featured: true, visualTheme: "minimal-slate",
+        image3D: "3.jpg",
+        image2D: "3-2d.jpg"
       },
       {
         id: "UB-RM-004",
@@ -607,7 +513,9 @@
         description: "Elegant two-storey elevation with spacious bedrooms, pooja corner, and front porch.",
         plotLength: 50, plotWidth: 30, facing: "East", floors: "G+1",
         price2D: 1099, price2D3D: 1999, priceComplete: 2699,
-        available: true, featured: true, visualTheme: "modern-warm", image2D: "", image3D: ""
+        available: true, featured: true, visualTheme: "modern-warm",
+        image3D: "4.jpg",
+        image2D: "4-2d.jpg"
       },
       {
         id: "UB-RM-005",
@@ -616,7 +524,9 @@
         description: "Thoughtfully oriented South-facing layout maximizing daylight and cross-ventilation.",
         plotLength: 40, plotWidth: 30, facing: "South", floors: "Ground Floor",
         price2D: 849, price2D3D: 1599, priceComplete: 2149,
-        available: true, featured: false, visualTheme: "royal-contemporary", image2D: "", image3D: ""
+        available: true, featured: false, visualTheme: "royal-contemporary",
+        image3D: "5.jpg",
+        image2D: "5-2d.jpg"
       },
       {
         id: "UB-RM-006",
@@ -625,7 +535,9 @@
         description: "Budget-friendly North-facing single-storey home with welcoming verandah and modular kitchen layout.",
         plotLength: 30, plotWidth: 25, facing: "North", floors: "Ground Floor",
         price2D: 699, price2D3D: 1299, priceComplete: 1799,
-        available: true, featured: false, visualTheme: "minimal-slate", image2D: "", image3D: ""
+        available: true, featured: false, visualTheme: "minimal-slate",
+        image3D: "6.jpg",
+        image2D: "6-2d.jpg"
       },
       {
         id: "UB-RM-007",
@@ -634,7 +546,9 @@
         description: "Generous multi-generational floor plan with guest suite, family lounge, and modern facade.",
         plotLength: 55, plotWidth: 35, facing: "East", floors: "G+1",
         price2D: 1299, price2D3D: 2299, priceComplete: 2999,
-        available: true, featured: false, visualTheme: "modern-warm", image2D: "", image3D: ""
+        available: true, featured: false, visualTheme: "modern-warm",
+        image3D: "7.jpg",
+        image2D: "7-2d.jpg"
       },
       {
         id: "UB-RM-008",
@@ -643,7 +557,9 @@
         description: "Contemporary facade with sun-shading louvers, spacious dining hall, and terrace garden access.",
         plotLength: 42, plotWidth: 28, facing: "West", floors: "G+1",
         price2D: 949, price2D3D: 1799, priceComplete: 2399,
-        available: true, featured: false, visualTheme: "royal-contemporary", image2D: "", image3D: ""
+        available: true, featured: false, visualTheme: "royal-contemporary",
+        image3D: "8.jpg",
+        image2D: "8-2d.jpg"
       },
       {
         id: "UB-RM-009",
@@ -652,7 +568,9 @@
         description: "Clean single-level 3BHK layout featuring covered porch, open kitchen-dining, and utility wash area.",
         plotLength: 45, plotWidth: 25, facing: "North", floors: "Ground Floor",
         price2D: 849, price2D3D: 1599, priceComplete: 2149,
-        available: true, featured: false, visualTheme: "minimal-slate", image2D: "", image3D: ""
+        available: true, featured: false, visualTheme: "minimal-slate",
+        image3D: "9.jpg",
+        image2D: "9-2d.jpg"
       },
       {
         id: "UB-RM-010",
@@ -661,8 +579,22 @@
         description: "Ideal compact plot design delivering bright living spaces and practical room proportions.",
         plotLength: 32, plotWidth: 22, facing: "East", floors: "Ground Floor",
         price2D: 699, price2D3D: 1299, priceComplete: 1799,
-        available: true, featured: false, visualTheme: "modern-warm", image2D: "", image3D: ""
+        available: true, featured: false, visualTheme: "modern-warm",
+        image3D: "10.jpg",
+        image2D: "10-2d.jpg"
       }
+    ];
+
+    // Portfolio items (apne 9:16 images p1.jpg, p2.jpg etc. add karein)
+    const PORTFOLIO_ITEMS = [
+      // Example:
+      // { id: "P-1", title: "Modern 3BHK Duplex", category: "3D Elevation", description: "40x30 ft East Facing", imageUrl: "p1.jpg" }
+    ];
+
+    // Customer Reviews (apne genuine reviews yahan add karein)
+    const REVIEWS_LIST = [
+      // Example:
+      // { id: "R-1", customerName: "Rahul Kumar", location: "Patna, Bihar", feedback: "Bohot achha 2D & 3D plan mila!", projectImage: "r1.jpg" }
     ];
 
     const FAQS_DATA = [
@@ -781,7 +713,7 @@ Please guide me regarding the order process.`;
         <div className="flex items-center gap-2.5 select-none">
           {!imgError ? (
             <img
-              src="logo.jpg"
+              src={SITE_MEDIA.logo}
               alt="UdaanBase Logo"
               onError={() => setImgError(true)}
               className="w-10 h-10 rounded-xl object-contain bg-white p-0.5 shadow-[0_0_20px_rgba(56,189,248,0.35)] border border-sky-400/40 shrink-0"
@@ -800,7 +732,7 @@ Please guide me regarding the order process.`;
             <span className={`font-display text-xl font-extrabold tracking-tight ${lightText ? 'text-white' : 'text-[#071B3A]'}`}>
               Udaan<span className="text-sky-400">Base</span>
             </span>
-            <span className={`text-[10px] font-semibold tracking-wider uppercase ${lightText ? 'text-sky-200/80' : 'text-slate-500'}`}>
+            <span className={`text-[10px] font-semibold tracking-wider uppercase ${lightText ? 'text-sky-300/80' : 'text-slate-500'}`}>
               Strong Base. Limitless Udaan
             </span>
           </div>
@@ -808,12 +740,23 @@ Please guide me regarding the order process.`;
       );
     }
 
-    function ArchitecturalVisual({ type = "3d", plan, customImageUrl = null, className = "h-56" }) {
+    function ArchitecturalVisual({ type = "3d", plan, customImageUrl = null, className = "aspect-[9/16]" }) {
+      const [imgError, setImgError] = useState(false);
       const activeImg = customImageUrl || (type === "2d" ? plan?.image2D : plan?.image3D);
-      if (activeImg) {
+
+      useEffect(() => {
+        setImgError(false);
+      }, [activeImg]);
+
+      if (activeImg && !imgError) {
         return (
           <div className={`relative w-full overflow-hidden bg-slate-900 flex items-center justify-center ${className}`}>
-            <img src={activeImg} alt={plan?.name || "UdaanBase Architectural Design"} className="w-full h-full object-cover" />
+            <img
+              src={activeImg}
+              alt={plan?.name || "UdaanBase Architectural Design"}
+              onError={() => setImgError(true)}
+              className="w-full h-full object-cover"
+            />
             {plan?.id && (
               <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#030A18]/90 backdrop-blur-md border border-sky-400/30 text-sky-300 text-[10px] font-bold">
                 {plan.id}
@@ -902,57 +845,16 @@ Please guide me regarding the order process.`;
       const [selectedPlanSlug, setSelectedPlanSlug] = useState(READY_MADE_PLANS[0].slug);
       const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-      // Live CMS State
-      const [packagesList, setPackagesList] = useState(() => {
-        try {
-          const saved = localStorage.getItem("ub_packagesList");
-          return saved ? JSON.parse(saved) : PACKAGES_DATA;
-        } catch { return PACKAGES_DATA; }
-      });
-      const [couponsList, setCouponsList] = useState(() => {
-        try {
-          const saved = localStorage.getItem("ub_couponsList");
-          return saved ? JSON.parse(saved) : COUPONS_CONFIG;
-        } catch { return COUPONS_CONFIG; }
-      });
+      // Direct Code-Controlled Data (Admin panel hata diya gaya hai — sab kuchh upar config se edit hoga!)
+      const packagesList = PACKAGES_DATA;
+      const couponsList = COUPONS_CONFIG;
+      const readyMadeList = READY_MADE_PLANS;
+      const portfolioItems = PORTFOLIO_ITEMS;
+      const reviewsList = REVIEWS_LIST;
+      const siteImages = SITE_MEDIA;
+
       const [nyLeftToastVisible, setNyLeftToastVisible] = useState(true);
       const [nyCopied, setNyCopied] = useState(false);
-      const [readyMadeList, setReadyMadeList] = useState(() => {
-        try {
-          const saved = localStorage.getItem("ub_readyMadeList");
-          return saved ? JSON.parse(saved) : READY_MADE_PLANS;
-        } catch { return READY_MADE_PLANS; }
-      });
-      const [portfolioItems, setPortfolioItems] = useState(() => {
-        try {
-          const saved = localStorage.getItem("ub_portfolioItems");
-          return saved ? JSON.parse(saved) : [];
-        } catch { return []; }
-      });
-      const [reviewsList, setReviewsList] = useState(() => {
-        try {
-          const saved = localStorage.getItem("ub_reviewsList");
-          return saved ? JSON.parse(saved) : [];
-        } catch { return []; }
-      });
-      const [siteImages, setSiteImages] = useState(() => {
-        try {
-          const saved = localStorage.getItem("ub_siteImages");
-          return saved ? JSON.parse(saved) : { heroImage: "" };
-        } catch { return { heroImage: "" }; }
-      });
-
-      // Admin Panel State
-      const [adminAuthenticated, setAdminAuthenticated] = useState(false);
-      const [adminPasswordInput, setAdminPasswordInput] = useState("");
-      const [adminEmailInput, setAdminEmailInput] = useState("");
-      const [adminLoginError, setAdminLoginError] = useState("");
-      const [adminActiveTab, setAdminActiveTab] = useState("packages");
-      const [adminToast, setAdminToast] = useState("");
-      const [newCoupon, setNewCoupon] = useState({ code: "", type: "percentage", value: 10, minOrder: 0, expiresAt: "", active: true });
-      const [newPortfolio, setNewPortfolio] = useState({ title: "", category: "3D Elevation", description: "", imageUrl: "" });
-      const [newReview, setNewReview] = useState({ customerName: "", location: "", feedback: "", projectImage: "" });
-      const [editingPlanId, setEditingPlanId] = useState(null);
 
       // Custom Plan Calculator State
       const [customForm, setCustomForm] = useState({
@@ -994,110 +896,6 @@ Please guide me regarding the order process.`;
         }, 4500);
         return () => clearInterval(timer);
       }, [showcasePaused, activePage, showcaseSlides.length]);
-
-      const showAdminNotification = (msg) => {
-        setAdminToast(msg);
-        setTimeout(() => setAdminToast(""), 4000);
-      };
-
-      // Load centrally stored website content and restore any valid admin session.
-      useEffect(() => {
-        let alive = true;
-        const loadWebsiteContent = async () => {
-          try {
-            if (!window.ubSupabase) return;
-            const { data, error } = await window.ubSupabase
-              .from("site_content")
-              .select("value")
-              .eq("key", "website")
-              .maybeSingle();
-            if (!alive) return;
-            if (error) {
-              console.warn("UdaanBase content load skipped:", error.message);
-              return;
-            }
-            const v = data?.value;
-            if (v && typeof v === "object") {
-              if (Array.isArray(v.packagesList)) setPackagesList(v.packagesList);
-              if (Array.isArray(v.couponsList)) setCouponsList(v.couponsList);
-              if (Array.isArray(v.readyMadeList)) setReadyMadeList(v.readyMadeList);
-              if (Array.isArray(v.portfolioItems)) setPortfolioItems(v.portfolioItems);
-              if (Array.isArray(v.reviewsList)) setReviewsList(v.reviewsList);
-              if (v.siteImages && typeof v.siteImages === "object") setSiteImages(v.siteImages);
-            }
-          } catch (err) {
-            if (alive) console.warn("UdaanBase offline fallback active (content fetch unavailable).");
-          }
-        };
-        const verifySession = async () => {
-          try {
-            if (!window.ubSupabase) return;
-            const { data, error: sessionError } = await window.ubSupabase.auth.getSession();
-            if (sessionError) {
-              console.warn("UdaanBase session restore skipped:", sessionError.message);
-              return;
-            }
-            if (!alive || !data?.session?.user) return;
-            const { data: isAdmin, error: adminError } = await window.ubSupabase.rpc("is_ub_admin");
-            if (adminError) throw adminError;
-            if (!alive) return;
-            if (isAdmin === true) {
-              setAdminAuthenticated(true);
-            } else {
-              setAdminAuthenticated(false);
-              await window.ubSupabase.auth.signOut();
-            }
-          } catch (err) {
-            if (alive) {
-              console.warn("UdaanBase offline fallback active (session check unavailable).");
-              setAdminAuthenticated(false);
-            }
-          }
-        };
-        loadWebsiteContent();
-        verifySession();
-        return () => { alive = false; };
-      }, []);
-
-      const handleImageFileUpload = async (file, callback) => {
-        if (!file) return;
-        if (!file.type?.startsWith("image/")) {
-          showAdminNotification("Please select a valid image file.");
-          return;
-        }
-        if (file.size > 8 * 1024 * 1024) {
-          showAdminNotification("Image size must be 8 MB or less.");
-          return;
-        }
-        try {
-          const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-          const filePath = `website/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${ext}`;
-          const { error } = await window.ubSupabase.storage.from("website-media").upload(filePath, file, {
-            cacheControl: "3600", upsert: false, contentType: file.type
-          });
-          if (error) throw error;
-          const { data } = window.ubSupabase.storage.from("website-media").getPublicUrl(filePath);
-          callback(data.publicUrl);
-          showAdminNotification("Image uploaded. Click Save & Publish Live to publish it.");
-        } catch (err) {
-          console.error("Image upload error:", err);
-          showAdminNotification(`Image upload failed: ${err.message || "Please check Storage policies."}`);
-        }
-      };
-
-      const handleSaveAllAdminChanges = async () => {
-        try {
-          const content = { packagesList, couponsList, readyMadeList, portfolioItems, reviewsList, siteImages };
-          const { error } = await window.ubSupabase.from("site_content").upsert({
-            key: "website", value: content, updated_at: new Date().toISOString()
-          }, { onConflict: "key" });
-          if (error) throw error;
-          showAdminNotification("Saved successfully! Changes are now live for all visitors.");
-        } catch (err) {
-          console.error("Website save error:", err);
-          showAdminNotification(`Save failed: ${err.message || "Please check admin access and RLS policies."}`);
-        }
-      };
 
       // Pricing Breakdown Calculation
       const pricingBreakdown = useMemo(() => {
@@ -1742,9 +1540,9 @@ Please guide me regarding the order process.`;
                   <MotionReveal key={plan.id} delay={(idx % 6) * 60}>
                     <div className="h-full glass-dark glass-card-hover rounded-2xl overflow-hidden flex flex-col justify-between group">
                       <div>
-                        <div className="relative overflow-hidden">
+                        <div className="relative overflow-hidden bg-[#041026]">
                           <div className="transition-transform duration-500 group-hover:scale-105">
-                            <ArchitecturalVisual type="3d" plan={plan} className="h-52" />
+                            <ArchitecturalVisual type="3d" plan={plan} className="aspect-[9/16] max-h-[420px]" />
                           </div>
                           <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[#030A18]/85 backdrop-blur-md border border-sky-400/30 text-sky-300 text-xs font-bold">
                             {plan.facing} Facing
@@ -1862,9 +1660,10 @@ Please guide me regarding the order process.`;
                         <span>Fullscreen / Zoom</span>
                       </button>
                     </div>
-
-                    <div onClick={() => { setLightboxZoom(1); setLightboxOpen(true); }} className="cursor-zoom-in">
-                      <ArchitecturalVisual type={rmViewMode} plan={plan} className="h-72 sm:h-96" />
+                    <div onClick={() => { setLightboxZoom(1); setLightboxOpen(true); }} className="cursor-zoom-in flex justify-center bg-[#041026] p-3">
+                      <div className="w-full max-w-[360px] rounded-2xl overflow-hidden border border-sky-400/20">
+                        <ArchitecturalVisual type={rmViewMode} plan={plan} className="aspect-[9/16]" />
+                      </div>
                     </div>
 
                     <div className="p-4 bg-[#041026]/80 border-t border-white/10 grid grid-cols-2 gap-3">
@@ -1875,7 +1674,7 @@ Please guide me regarding the order process.`;
                           rmViewMode === "3d" ? "border-sky-400 ring-2 ring-sky-400/30" : "border-white/10 opacity-75"
                         }`}
                       >
-                        <ArchitecturalVisual type="3d" plan={plan} className="h-20" />
+                        <ArchitecturalVisual type="3d" plan={plan} className="aspect-[9/16] max-h-40" />
                         <div className="px-2.5 py-1.5 text-[11px] font-bold text-white bg-white/5">3D Front Elevation</div>
                       </button>
                       <button
@@ -1885,7 +1684,7 @@ Please guide me regarding the order process.`;
                           rmViewMode === "2d" ? "border-sky-400 ring-2 ring-sky-400/30" : "border-white/10 opacity-75"
                         }`}
                       >
-                        <ArchitecturalVisual type="2d" plan={plan} className="h-20" />
+                        <ArchitecturalVisual type="2d" plan={plan} className="aspect-[9/16] max-h-40" />
                         <div className="px-2.5 py-1.5 text-[11px] font-bold text-white bg-white/5">2D Floor Layout</div>
                       </button>
                     </div>
@@ -1997,9 +1796,9 @@ Please guide me regarding the order process.`;
                     </button>
                   </div>
                 </div>
-                <div className="flex-1 overflow-auto flex items-center justify-center p-6">
-                  <div style={{ transform: `scale(${lightboxZoom})`, transformOrigin: "center center" }} className="w-full max-w-4xl transition-transform duration-200 rounded-2xl overflow-hidden shadow-2xl border border-sky-400/30">
-                    <ArchitecturalVisual type={rmViewMode} plan={plan} className="h-[65vh]" />
+                <div className="flex-1 overflow-auto flex items-center justify-center p-4 sm:p-6">
+                  <div style={{ transform: `scale(${lightboxZoom})`, transformOrigin: "center center" }} className="w-full max-w-[400px] transition-transform duration-200 rounded-2xl overflow-hidden shadow-2xl border border-sky-400/30">
+                    <ArchitecturalVisual type={rmViewMode} plan={plan} className="aspect-[9/16]" />
                   </div>
                 </div>
               </div>
@@ -2131,7 +1930,7 @@ Please guide me regarding the order process.`;
                   <MotionReveal key={item.id || idx} delay={idx * 60}>
                     <div className="glass-dark glass-card-hover rounded-2xl overflow-hidden">
                       {item.imageUrl && (
-                        <div className="h-56 w-full bg-slate-900 overflow-hidden">
+                        <div className="aspect-[9/16] max-h-[420px] w-full bg-slate-900 overflow-hidden">
                           <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
                         </div>
                       )}
@@ -2272,22 +2071,12 @@ Please guide me regarding the order process.`;
       );
 
       const renderContactSection = (isStandalonePage = false) => {
-        const handleContactSubmit = async (e) => {
+        const handleContactSubmit = (e) => {
           e.preventDefault();
           setContactError("");
           if (!contactForm.name.trim() || !contactForm.message.trim()) {
             setContactError("Please enter your name and message before sending via WhatsApp.");
             return;
-          }
-          try {
-            const { error } = await window.ubSupabase.from("inquiries").insert({
-              name: contactForm.name.trim(),
-              phone: contactForm.phone.trim() || null,
-              message: contactForm.message.trim()
-            });
-            if (error) console.error("Enquiry save error:", error.message);
-          } catch (err) {
-            console.error("Enquiry save error:", err);
           }
           const msg = `Hello UdaanBase!\n\nName: ${contactForm.name.trim()}\nPhone: ${contactForm.phone.trim() || "Not provided"}\nMessage: ${contactForm.message.trim()}`;
           window.open(`${BRAND_CONFIG.contact.whatsappUrl}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
@@ -2566,8 +2355,8 @@ Please guide me regarding the order process.`;
       // ======================================================================
       const renderHomePage = () => (
         <div>
-          {/* SECTION 1: CINEMATIC SELF-BUILDING HERO */}
-          <section className="relative bg-[#030A18] bg-blueprint-grid animate-grid-scroll text-white overflow-hidden pt-8 pb-20 sm:pt-12 sm:pb-28">
+          {/* SECTION 1: CINEMATIC 9:16 IMAGE HERO */}
+          <section className="relative bg-[#030A18] bg-blueprint-grid animate-grid-scroll text-white overflow-hidden pt-6 pb-16 sm:pt-12 sm:pb-24">
             {/* Glowing Atmospheric Orbs */}
             <div className="absolute -top-24 -left-24 w-96 h-96 bg-[#1769D2]/35 rounded-full blur-[130px] animate-pulse-glow pointer-events-none" />
             <div className="absolute top-1/3 -right-24 w-96 h-96 bg-[#F07800]/25 rounded-full blur-[140px] animate-pulse-glow pointer-events-none" />
@@ -2617,7 +2406,7 @@ Please guide me regarding the order process.`;
                 </MotionReveal>
 
                 <MotionReveal delay={180} direction="left" className="lg:col-span-6">
-                  <AutoBuildingHouseHero customImageUrl={siteImages.heroImage} />
+                  <HeroImageShowcase imageUrl={siteImages.heroImage} />
                 </MotionReveal>
               </div>
             </div>
@@ -2658,13 +2447,12 @@ Please guide me regarding the order process.`;
                 onMouseLeave={() => setShowcasePaused(false)}
                 className="glass-dark rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center"
               >
-                <div className="lg:col-span-7">
-                  <ArchitecturalVisual type="3d" plan={showcaseSlides[showcaseIndex]} className="h-64 sm:h-80" />
-                </div>
-                <div className="lg:col-span-5 p-6 sm:p-10 space-y-4">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-extrabold">
-                    <span>{showcaseSlides[showcaseIndex].id}</span><span>•</span><span>{showcaseSlides[showcaseIndex].facing} Facing</span>
+                <div className="lg:col-span-6 flex justify-center bg-[#041026] p-4 sm:p-6">
+                  <div className="w-full max-w-[300px] sm:max-w-[320px] rounded-2xl overflow-hidden border border-sky-400/25 shadow-2xl">
+                    <ArchitecturalVisual type="3d" plan={showcaseSlides[showcaseIndex]} className="aspect-[9/16]" />
                   </div>
+                </div>
+                <div className="lg:col-span-6 p-6 sm:p-10 space-y-4">
                   <h3 className="font-display text-2xl font-extrabold text-white">{showcaseSlides[showcaseIndex].name}</h3>
                   <p className="text-sm text-slate-300 leading-relaxed">{showcaseSlides[showcaseIndex].description}</p>
                   <div className="text-xs font-bold text-[#F07800]">
@@ -2855,7 +2643,6 @@ Please guide me regarding the order process.`;
                   <li><button onClick={() => navigateTo("services")} className="hover:text-sky-400">Structural Drawings</button></li>
                   <li className="pt-2 border-t border-white/10"><button onClick={() => navigateTo("terms-and-conditions")} className="hover:text-sky-400">Terms & Conditions</button></li>
                   <li><button onClick={() => navigateTo("privacy-policy")} className="hover:text-sky-400">Privacy Policy</button></li>
-                  <li><button onClick={() => navigateTo("admin")} className="hover:text-[#F07800] inline-flex items-center gap-1"><LucideIcon name="lock" className="w-3 h-3" /> Admin Panel</button></li>
                 </ul>
               </div>
               <div>
@@ -2995,7 +2782,6 @@ Please guide me regarding the order process.`;
             {activePage === "contact" && renderContactSection(true)}
             {activePage === "terms-and-conditions" && renderTermsPage()}
             {activePage === "privacy-policy" && renderPrivacyPage()}
-            {activePage === "admin" && renderAdminPanelPage()}
           </main>
           {renderFooter()}
           {renderFloatingWhatsApp()}

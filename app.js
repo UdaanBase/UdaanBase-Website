@@ -263,7 +263,7 @@ const READY_MADE_PLANS = [{
   plotLength: 40,
   plotWidth: 25,
   facing: "East",
-  floors: "Ground Floor",
+  floors: "G+1",
   price2D: 799,
   price2D3D: 1499,
   priceComplete: 1999,

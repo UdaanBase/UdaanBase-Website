@@ -31,10 +31,43 @@ function LucideIcon({
 // ========================================================================
 function MotionReveal({
   children,
+  delay = 0,
+  direction = "up",
   className = ""
 }) {
+  const [isVisible, setIsVisible] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    const prefersReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setIsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setIsVisible(true);
+        observer.disconnect();
+      }
+    }, {
+      threshold: 0.08,
+      rootMargin: "0px 0px -20px 0px"
+    });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  const initialTransforms = {
+    up: "translate-y-10",
+    down: "-translate-y-10",
+    left: "translate-x-10",
+    right: "-translate-x-10",
+    scale: "scale-90"
+  };
   return /*#__PURE__*/React.createElement("div", {
-    className: className
+    ref: ref,
+    style: {
+      transitionDelay: `${delay}ms`
+    },
+    className: `transition-all duration-700 ease-out ${isVisible ? "opacity-100 translate-y-0 translate-x-0 scale-100" : `opacity-0 ${initialTransforms[direction] || "translate-y-10"}`} ${className}`
   }, children);
 }
 function AnimatedPrice({
@@ -122,7 +155,29 @@ function HeroImageShowcase({
     className: "text-[9px] text-slate-300 uppercase font-bold"
   }, "Revisions"), /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-extrabold text-emerald-400"
-  }, "2 Free"))))));
+  }, "2 Free"))))), /*#__PURE__*/React.createElement("div", {
+    className: "hidden sm:flex absolute top-10 -left-10 glass-dark rounded-2xl px-3.5 py-2.5 items-center gap-2.5 border border-sky-400/35 shadow-2xl animate-float-slow"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center"
+  }, /*#__PURE__*/React.createElement(LucideIcon, {
+    name: "compass",
+    className: "w-4 h-4"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "text-[9px] text-slate-400 font-bold uppercase"
+  }, "100% Vastu"), /*#__PURE__*/React.createElement("div", {
+    className: "text-xs font-extrabold text-white"
+  }, "Conscious Flow"))), /*#__PURE__*/React.createElement("div", {
+    className: "hidden sm:flex absolute bottom-14 -right-8 glass-dark rounded-2xl px-3.5 py-2.5 items-center gap-2.5 border border-[#F07800]/45 shadow-2xl animate-float-delayed"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "w-8 h-8 rounded-xl bg-[#F07800]/20 text-[#F07800] flex items-center justify-center"
+  }, /*#__PURE__*/React.createElement(LucideIcon, {
+    name: "layers",
+    className: "w-4 h-4"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "text-[9px] text-slate-400 font-bold uppercase"
+  }, "Structural"), /*#__PURE__*/React.createElement("div", {
+    className: "text-xs font-extrabold text-white"
+  }, "Ready Drawings"))));
 }
 
 // ========================================================================

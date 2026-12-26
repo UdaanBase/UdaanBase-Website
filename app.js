@@ -430,7 +430,7 @@ const READY_MADE_PLANS = [{
 // Portfolio items (apne 9:16 images p1.jpg, p2.jpg etc. add karein)
 const PORTFOLIO_ITEMS = [
   // Example:
-  // { id: "P-1", title: "Modern 3BHK Duplex", category: "3D Elevation", description: "40x30 ft East Facing", imageUrl: "p1.jpg" }
+  { id: "P-1", title: "Modern 3BHK Duplex", category: "3D Elevation", description: "40x30 ft East Facing", imageUrl: "p1.jpg" }
 ];
 
 // Customer Reviews (apne genuine reviews yahan add karein)

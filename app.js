@@ -427,18 +427,13 @@ const READY_MADE_PLANS = [{
   image2D: "10-2d.jpg"
 }];
 
-// Portfolio items (apne 9:16 images p1.jpg, p2.jpg etc. add karein)
+// Portfolio items (9:16 images p1.jpg, p2.jpg, etc.)
 const PORTFOLIO_ITEMS = [
-  // Example:
-  { id: "P-1", title: "Modern 3BHK Residence", category: "3D Elevation", description: "40x25 ft East Facing", imageUrl: "p1.jpg" }
-];
-{ id: "P-2", title: "Contemporary Duplex", category: "3D Floor Plan", description: "45x30 ft North Facing", imageUrl: "p2.jpg" }
-];
-{ id: "P-3", title: "Smart 2BHK Home", category: "3D Floor Plan", description: "35x20 ft West Facing", imageUrl: "p3.jpg" }
-];
-{ id: "P-4", title: "G+1 Urban Villa", category: "3D Elevation", description: "50x30 ft East Facing", imageUrl: "p4.jpg" }
-];
-{ id: "P-5", title: "Vastu-Balanced 3BHK", category: "3D Elevation", description: "40x30 ft South Facing", imageUrl: "p5.jpg" }
+  { id: "P-1", title: "Modern 3BHK Residence", category: "3D Elevation", description: "40x25 ft East Facing", imageUrl: "p1.jpg" },
+  { id: "P-2", title: "Contemporary Duplex", category: "3D Floor Plan", description: "45x30 ft North Facing", imageUrl: "p2.jpg" },
+  { id: "P-3", title: "Smart 2BHK Home", category: "3D Floor Plan", description: "35x20 ft West Facing", imageUrl: "p3.jpg" },
+  { id: "P-4", title: "G+1 Urban Villa", category: "3D Elevation", description: "50x30 ft East Facing", imageUrl: "p4.jpg" },
+  { id: "P-5", title: "Vastu-Balanced 3BHK", category: "3D Elevation", description: "40x30 ft South Facing", imageUrl: "p5.jpg" }
 ];
 // Customer Reviews (apne genuine reviews yahan add karein)
 const REVIEWS_LIST = [

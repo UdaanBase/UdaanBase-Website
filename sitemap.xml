@@ -1,40 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <url>
-    <loc>https://udaanbase-website.udaanbase.workers.dev/</loc>
-  </url>
-
-  <url>
-    <loc>https://udaanbase-website.udaanbase.workers.dev/services.html</loc>
-  </url>
-
-  <url>
-    <loc>https://udaanbase-website.udaanbase.workers.dev/custom-plan.html</loc>
-  </url>
-
-  <url>
-    <loc>https://udaanbase-website.udaanbase.workers.dev/ready-made-plans.html</loc>
-  </url>
-
-  <url>
-    <loc>https://udaanbase-website.udaanbase.workers.dev/how-it-works.html</loc>
-  </url>
-
-  <url>
-    <loc>https://udaanbase-website.udaanbase.workers.dev/faqs.html</loc>
-  </url>
-
-  <url>
-    <loc>https://udaanbase-website.udaanbase.workers.dev/contact.html</loc>
-  </url>
-
-  <url>
-    <loc>https://udaanbase-website.udaanbase.workers.dev/terms-and-conditions.html</loc>
-  </url>
-
-  <url>
-    <loc>https://udaanbase-website.udaanbase.workers.dev/privacy-policy.html</loc>
-  </url>
-
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/contact.html</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/custom-plan.html</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/faqs.html</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/how-it-works.html</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/portfolio.html</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/privacy-policy.html</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/ready-made-plans.html</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/reviews.html</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/services.html</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/terms-and-conditions.html</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/plan.html?plan=ub-rm-001-east-facing-3bhk-compact</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/plan.html?plan=ub-rm-002-north-facing-duplex-villa</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/plan.html?plan=ub-rm-003-west-facing-2bhk-smart</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/plan.html?plan=ub-rm-004-east-facing-g1-elegance</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/plan.html?plan=ub-rm-005-south-facing-vastu-home</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/plan.html?plan=ub-rm-006-north-facing-compact-2bhk</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/plan.html?plan=ub-rm-007-east-facing-4bhk-spacious</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/plan.html?plan=ub-rm-008-west-facing-g1-modern</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/plan.html?plan=ub-rm-009-north-facing-3bhk-parking</loc></url>
+  <url><loc>https://udaanbase-website.udaanbase.workers.dev/plan.html?plan=ub-rm-010-east-facing-2bhk-starter</loc></url>
 </urlset>

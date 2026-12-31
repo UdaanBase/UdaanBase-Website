@@ -18,8 +18,15 @@
   try { seen = sessionStorage.getItem('ubIntro'); sessionStorage.setItem('ubIntro', '1'); } catch (e) {}
   if (window.UB_PAGE === 'home' && !seen) {
     const i = add('intro');
-    i.innerHTML = '<svg viewBox="0 0 200 160" width="260"><path pathLength="1" d="M20 140H180M40 140V70H160V140M85 140V100H115V140M52 85H74V108H52ZM126 85H148V108H126Z"/><path pathLength="1" d="M25 78L100 20L175 78"/></svg>';
+    i.innerHTML = '<div class="logo-stage"><img class="l-house" src="logo-house.webp" alt=""><img class="l-bird" src="logo-bird.webp" alt=""><img class="l-word" src="logo-word.webp" alt="UdaanBase. Strong Base. Limitless Udaan"><b></b></div><small>Tap to skip</small>';
     i.onclick = () => i.remove();
-    setTimeout(() => i.remove(), 2900);
+    setTimeout(() => i.remove(), 3900);
   }
+  // the logo bird flies along the scroll bar
+  const bird = add('flyer');
+  addEventListener('scroll', () => {
+    const p = scrollY / Math.max(1, document.body.scrollHeight - innerHeight);
+    bird.style.transform = 'translate(' + p * (innerWidth - 44) + 'px,' + Math.sin(p * 30) * 5 + 'px)';
+    bird.style.opacity = p > .01 ? 1 : 0;
+  });
 })();

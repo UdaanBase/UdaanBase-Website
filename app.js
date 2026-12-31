@@ -344,7 +344,7 @@ const READY_MADE_PLANS = [{
   id: "UB-RM-006",
   slug: "ub-rm-006-north-facing-compact-2bhk",
   name: "North-Facing Cozy 2BHK Plan",
-  description: "Budget-friendly North-facing single-storey home with welcoming verandah and modular kitchen layout.",
+  description: "Budget-friendly North-facing home with welcoming verandah and modular kitchen layout.",
   plotLength: 30,
   plotWidth: 25,
   facing: "North",
@@ -395,7 +395,7 @@ const READY_MADE_PLANS = [{
   id: "UB-RM-009",
   slug: "ub-rm-009-north-facing-3bhk-parking",
   name: "North-Facing 3BHK with Car Porch",
-  description: "Clean single-level 3BHK layout featuring covered porch, open kitchen-dining, and utility wash area.",
+  description: "Clean 3BHK layout featuring covered porch, open kitchen-dining, and utility wash area.",
   plotLength: 45,
   plotWidth: 25,
   facing: "North",
@@ -913,6 +913,88 @@ function ArchitecturalVisual({
 // ========================================================================
 // 4. MAIN APPLICATION COMPONENT
 // ========================================================================
+// Offer banner: set to false to remove it
+const SHOW_OFFER_BANNER = true;
+const h = React.createElement;
+// 3D massing model that follows the calculator
+function House3D({ l, w, floors }) {
+  const [turn, setTurn] = useState(-35);
+  const k = 150 / Math.max(l, w), x = l * k, z = w * k, n = Math.min(floors, 8), y = 30;
+  const face = (cls, W, H, t) => h("i", { className: cls, style: { width: W, height: H, marginLeft: -W / 2, marginTop: -H / 2, transform: t } });
+  return h("div", { className: "h3d" },
+    h("div", { className: "h3d-scene" }, h("div", { className: "h3d-model", style: { transform: `rotateX(-25deg) rotateY(${turn}deg)` } },
+      face("ground", x + 40, z + 40, `translateY(${n * y / 2}px) rotateX(90deg)`),
+      Array.from({ length: n }, (_, i) => h("div", { key: i, className: "floor", style: { transform: `translateY(${(n / 2 - i - .5) * y}px)` } },
+        face("wall", x, y, `translateZ(${z / 2}px)`), face("wall", x, y, `rotateY(180deg) translateZ(${z / 2}px)`),
+        face("wall side", z, y, `rotateY(90deg) translateZ(${x / 2}px)`), face("wall side", z, y, `rotateY(-90deg) translateZ(${x / 2}px)`),
+        face("roof", x, z, `translateY(${-y / 2}px) rotateX(90deg)`))))),
+    h("input", { type: "range", min: -180, max: 180, value: turn, "aria-label": "Rotate 3D model", onChange: e => setTurn(+e.target.value) }),
+    h("p", null, "Slide to rotate. Massing preview, not your final design."));
+}
+// Drag to compare floor plan and elevation
+function Compare({ plan }) {
+  const [v, setV] = useState(50);
+  return h("div", { className: "cmp-wrap" }, h("h3", { className: "font-display" }, "Drag: Plan ↔ Elevation"),
+    h("div", { className: "story-frame cmp" },
+      h("img", { src: plan.image2D, alt: "Floor plan", className: "story-plan" }),
+      h("img", { src: plan.image3D, alt: "3D elevation", className: "story-house", style: { clipPath: `inset(0 ${100 - v}% 0 0)` } }),
+      h("i", { style: { left: v + "%" } }),
+      h("input", { type: "range", value: v, "aria-label": "Compare plan and elevation", onChange: e => setV(+e.target.value) })));
+}
+function FilmStrip() {
+  return h("div", { className: "film" }, h("div", { className: "ny-marquee-track" }, [...READY_MADE_PLANS, ...READY_MADE_PLANS].map((p, i) =>
+    h("a", { key: i, href: "plan.html?plan=" + p.slug, tabIndex: i < 10 ? 0 : -1 }, h("img", { src: p.image3D, alt: p.name, loading: "lazy" }), h("span", null, p.plotLength, "×", p.plotWidth, " · ", p.facing)))));
+}
+function OfferBanner() {
+  const items = ["Happy New Year 2027", "Up to 27% off custom plans", "Use code 2K27", "Tap to apply"];
+  const run = [0, 1, 2, 3].flatMap(n => items.map(t => h("span", { key: n + t, className: "offer-item" }, t)));
+  return h("a", { href: "custom-plan.html?coupon=2K27", className: "offer", "aria-label": "New Year 2027 offer: up to 27% off with code 2K27" }, h("div", { className: "ny-marquee-track", "aria-hidden": true }, run));
+}
+// Scroll scene: the house rises over its floor plan
+function BuildStory() {
+  const ref = useRef(null);
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const on = () => {
+      const r = ref.current.getBoundingClientRect();
+      setP(Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))));
+    };
+    on();
+    addEventListener("scroll", on, { passive: true });
+    return () => removeEventListener("scroll", on);
+  }, []);
+  const t = Math.min(1, Math.max(0, (p - .15) / .7));
+  const step = t === 0 ? 0 : t < 1 ? 1 : 2;
+  const steps = [["The Naksha", "Every home starts as lines: rooms, walls and light."], ["Walls rise", "The elevation grows from the ground up."], ["Your Ghar", "See how it can look before the first brick."]];
+  return h("section", { ref, className: "story" }, h("div", { className: "story-pin" },
+    h("div", { className: "story-text" }, h("h2", { className: "font-display" }, "From Naksha to Ghar"),
+      steps.map((x, i) => h("div", { key: i, className: "story-step" + (i === step ? " on" : "") }, h("strong", null, x[0]), h("p", null, x[1])))),
+    h("div", { className: "story-frame" },
+      h("img", { src: "4-2d.jpg", alt: "Floor plan", className: "story-plan" }),
+      h("img", { src: "4.jpg", alt: "3D elevation of the house", className: "story-house", style: { clipPath: `inset(${(1 - t) * 100}% 0 0 0)` } }),
+      step === 1 && h("i", { className: "story-line", style: { top: `${(1 - t) * 100}%` } }))));
+}
+const withStory = page => {
+  const k = React.Children.toArray(page.props.children);
+  return h("div", null, k[0], h(FilmStrip), h(BuildStory), k.slice(1));
+};
+// Collects genuine reviews on WhatsApp
+function ReviewForm() {
+  const [stars, setStars] = useState(0);
+  const [name, setName] = useState("");
+  const [text, setText] = useState("");
+  const send = e => {
+    e.preventDefault();
+    const msg = `UdaanBase review\nName: ${name}\nRating: ${stars ? stars + "/5" : "not given"}\n${text}`;
+    window.open(`${BRAND_CONFIG.contact.whatsappUrl}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+  };
+  return h("form", { onSubmit: send, className: "review-form" }, h("h3", { className: "font-display" }, "Rate your experience"),
+    h("div", null, [1, 2, 3, 4, 5].map(n => h("button", { type: "button", key: n, className: "star" + (n <= stars ? " on" : ""), "aria-label": n + " stars", "aria-pressed": n === stars, onClick: () => setStars(n) }, "★"))),
+    h("input", { required: true, placeholder: "Your name", value: name, onChange: e => setName(e.target.value) }),
+    h("textarea", { required: true, rows: 4, placeholder: "Your honest feedback", value: text, onChange: e => setText(e.target.value) }),
+    h("button", { type: "submit", className: "send" }, "Send on WhatsApp"));
+}
+
 function App() {
   const [activePage, setActivePage] = useState(window.UB_PAGE);
   const [selectedPlanSlug, setSelectedPlanSlug] = useState(new URLSearchParams(location.search).get("plan") || READY_MADE_PLANS[0].slug);
@@ -977,8 +1059,8 @@ function App() {
     const validLength = Math.max(0, Number(customForm.length) || 0);
     const validWidth = Math.max(0, Number(customForm.width) || 0);
     const area = validLength * validWidth;
-    const rawAreaPrice = area * pkg.rate;
-    const basePrice = Math.min(pkg.maxPrice, Math.max(pkg.minPrice, rawAreaPrice));
+    const fullBase = Math.max(pkg.minPrice, area * pkg.rate);
+    const basePrice = Math.min(pkg.maxPrice, fullBase);
     let totalFloors = 1;
     if (customForm.floorOption === "Ground Floor") totalFloors = 1;else if (customForm.floorOption === "G+1") totalFloors = 2;else if (customForm.floorOption === "G+2") totalFloors = 3;else if (customForm.floorOption === "G+3") totalFloors = 4;else if (customForm.floorOption === "G+4") totalFloors = 5;else if (customForm.floorOption === "Other") {
       totalFloors = Math.max(1, parseInt(customForm.customFloors, 10) || 1);
@@ -986,20 +1068,17 @@ function App() {
     const additionalPercentage = Math.max(0, totalFloors - 2) * 10;
     const additionalFloorCharge = Math.round(basePrice * (additionalPercentage / 100));
     const adjustedPrice = basePrice + additionalFloorCharge;
-    let discountAmount = 0;
     let appliedPercent = 0;
+    let offerBase = fullBase;
     if (appliedCoupon) {
-      if (appliedCoupon.type === "tiered-package" && appliedCoupon.tiers) {
-        appliedPercent = Number(appliedCoupon.tiers[pkg.id] ?? 10);
-        discountAmount = Math.round(adjustedPrice * (appliedPercent / 100));
-      } else if (appliedCoupon.type === "fixed") {
-        discountAmount = Math.round(appliedCoupon.value);
-      } else if (appliedCoupon.type === "percentage") {
-        appliedPercent = Number(appliedCoupon.value);
-        discountAmount = Math.round(adjustedPrice * (appliedCoupon.value / 100));
+      if (appliedCoupon.type === "fixed") offerBase = fullBase - appliedCoupon.value;else {
+        appliedPercent = Number(appliedCoupon.tiers?.[pkg.id] ?? appliedCoupon.value);
+        offerBase = fullBase * (1 - appliedPercent / 100);
       }
     }
-    const finalPrice = Math.max(0, Math.round(adjustedPrice - discountAmount));
+    const payBase = Math.max(0, Math.min(pkg.maxPrice, offerBase));
+    const finalPrice = Math.round(payBase * (1 + additionalPercentage / 100));
+    const discountAmount = Math.max(0, adjustedPrice - finalPrice);
     return {
       area,
       packageName: pkg.name,
@@ -1463,7 +1542,7 @@ function App() {
       className: "font-display text-xl font-extrabold text-white"
     }, "Price Breakdown")), /*#__PURE__*/React.createElement("span", {
       className: "px-3.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/35 text-sky-300 text-xs font-extrabold"
-    }, pricingBreakdown.area.toLocaleString('en-IN'), " sq.ft.")), /*#__PURE__*/React.createElement("div", {
+    }, pricingBreakdown.area.toLocaleString('en-IN'), " sq.ft.")), /*#__PURE__*/React.createElement(House3D, {l: plotL, w: plotW, floors: pricingBreakdown.totalFloors}), React.createElement("div", {
       className: "rounded-2xl bg-[#0B1815] border border-sky-400/20 p-4 flex flex-col items-center justify-center min-h-[175px]"
     }, /*#__PURE__*/React.createElement("div", {
       className: "text-[10px] font-mono text-sky-300/80 mb-2 uppercase tracking-widest"
@@ -1497,9 +1576,9 @@ function App() {
       className: "flex justify-between text-slate-300"
     }, /*#__PURE__*/React.createElement("span", null, "Additional Floor Charge", " ", pricingBreakdown.additionalPercentage > 0 ? `(+${pricingBreakdown.additionalPercentage}%)` : "(0%)"), /*#__PURE__*/React.createElement("strong", {
       className: "text-white"
-    }, "\u20B9", pricingBreakdown.additionalFloorCharge.toLocaleString('en-IN'))), pricingBreakdown.discountAmount > 0 && /*#__PURE__*/React.createElement("div", {
+    }, "\u20B9", pricingBreakdown.additionalFloorCharge.toLocaleString('en-IN'))), appliedCoupon && pricingBreakdown.discountAmount === 0 && React.createElement("p", {className: "text-xs text-slate-400"}, "Offer applied on the full area price. It is still above the package maximum, so you pay the maximum."), pricingBreakdown.discountAmount > 0 && /*#__PURE__*/React.createElement("div", {
       className: "flex justify-between text-emerald-400 font-bold"
-    }, /*#__PURE__*/React.createElement("span", null, "Coupon (", appliedCoupon?.code, pricingBreakdown.appliedPercent > 0 ? ` • ${pricingBreakdown.appliedPercent}% OFF` : "", ")"), /*#__PURE__*/React.createElement("span", null, "-\u20B9", pricingBreakdown.discountAmount.toLocaleString('en-IN')))), /*#__PURE__*/React.createElement("div", {
+    }, /*#__PURE__*/React.createElement("span", null, "Coupon (", appliedCoupon?.code, "", ")"), /*#__PURE__*/React.createElement("span", null, "-\u20B9", pricingBreakdown.discountAmount.toLocaleString('en-IN')))), /*#__PURE__*/React.createElement("div", {
       className: "pt-4 border-t border-white/15 flex items-baseline justify-between"
     }, /*#__PURE__*/React.createElement("span", {
       className: "text-sm font-extrabold text-slate-200 uppercase tracking-wide"
@@ -2581,12 +2660,9 @@ function App() {
   }, "Chat on WhatsApp"));
   return /*#__PURE__*/React.createElement("div", {
     className: "min-h-screen flex flex-col bg-[#0F1F1B] text-white"
-  }, /*#__PURE__*/React.createElement("a", {
-    href: "custom-plan.html?coupon=2K27",
-    className: "block text-center text-sm font-bold py-2 px-3 bg-[#F07800] text-[#0F1F1B]"
-  }, "New Year 2027: custom plans par up to 27% off, code 2K27"), renderHeader(), /*#__PURE__*/React.createElement("main", {
+  }, SHOW_OFFER_BANNER && React.createElement(OfferBanner), renderHeader(), /*#__PURE__*/React.createElement("main", {
     className: "flex-1"
-  }, activePage === "home" && renderHomePage(), activePage === "custom-plan" && renderCustomPlanPage(), activePage === "ready-made-plans" && renderReadyMadePlansPage(), activePage === "ready-made-detail" && renderReadyMadeDetailPage(), activePage === "services" && renderServicesSection(true), activePage === "portfolio" && renderPortfolioSection(true), activePage === "how-it-works" && renderHowItWorksSection(true), activePage === "reviews" && renderReviewsSection(true), activePage === "faqs" && renderFaqsSection(true), activePage === "contact" && renderContactSection(true), activePage === "terms-and-conditions" && renderTermsPage(), activePage === "privacy-policy" && renderPrivacyPage()), renderFooter(), renderFloatingWhatsApp());
+  }, activePage === "home" && withStory(renderHomePage()), activePage === "custom-plan" && renderCustomPlanPage(), activePage === "ready-made-plans" && renderReadyMadePlansPage(), activePage === "ready-made-detail" && renderReadyMadeDetailPage(), activePage === "ready-made-detail" && h(Compare, {plan: readyMadeList.find(p => p.slug === selectedPlanSlug) || readyMadeList[0]}), activePage === "services" && renderServicesSection(true), activePage === "portfolio" && renderPortfolioSection(true), activePage === "how-it-works" && renderHowItWorksSection(true), activePage === "reviews" && renderReviewsSection(true), activePage === "reviews" && React.createElement(ReviewForm), activePage === "faqs" && renderFaqsSection(true), activePage === "contact" && renderContactSection(true), activePage === "terms-and-conditions" && renderTermsPage(), activePage === "privacy-policy" && renderPrivacyPage()), renderFooter(), renderFloatingWhatsApp());
 }
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(/*#__PURE__*/React.createElement(App, null));

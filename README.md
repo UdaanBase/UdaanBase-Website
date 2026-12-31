@@ -1,27 +1,18 @@
 # UdaanBase Website
+Static site for house plans, 3D elevations and structural drawings.
 
-This repository contains the existing UdaanBase single-page website as a starting point.
+## Files
+- `*.html`: one shell per page (sets `window.UB_PAGE`)
+- `app.js`: all content, prices, plans, coupons and components
+- `style.css`, `theme.js`, `fx.js`: styling and effects
+- `1.jpg`–`10.jpg` renders, `*-2d.jpg` plans, `p*.jpg` portfolio
 
-## Current status
-- Existing React + ReactDOM + Babel CDN + Tailwind CDN implementation is preserved in `index.html`.
-- Existing website pages, calculator, ready-made plans, portfolio/reviews sections, and UI are retained.
-- The old browser-only `localStorage` content saving is still present temporarily.
-- The old client-side admin password check has been disabled. It is not secure authentication.
-- Supabase Database, Storage, and Supabase Auth are **not connected yet**.
+## Common edits (app.js)
+- Offer banner: `SHOW_OFFER_BANNER = false`. Also set the `2K27` coupon to `active: false`.
+- Prices: `PACKAGES_DATA`. Plans: `READY_MADE_PLANS` (add to `sitemap.xml` too).
+- Reviews: add genuine ones, with permission, to `REVIEWS_LIST`.
 
-## Important before publishing
-Do not publish this as the final production website yet. The admin panel and content persistence must be migrated to Supabase with Row Level Security (RLS) and Storage policies first.
+## Pricing rule
+The offer applies to the uncapped area price (minimum applied), then the package maximum. Floor charges (10% per floor above G+1) are added after the cap.
 
-## Required image asset
-The current code refers to `logo.jpg` in the repository root. Add the official UdaanBase logo as:
-`logo.jpg`
-
-## Planned project structure
-We will gradually organize the project into:
-- `index.html` — public website
-- `admin/` — protected admin dashboard
-- `assets/` — static brand assets
-- `js/` — application modules and Supabase integration
-- `supabase/` — database schema and setup notes
-
-Do not add Supabase keys or passwords to this repository. The Supabase publishable/anon key may be used in the browser only after RLS policies are correctly configured. Never expose a service-role/secret key.
+No backend or admin panel. Orders go through WhatsApp.

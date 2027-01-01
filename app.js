@@ -995,6 +995,17 @@ function ReviewForm() {
     h("button", { type: "submit", className: "send" }, "Send on WhatsApp"));
 }
 
+// Unique title, description and canonical for each plan page
+if (window.UB_PAGE === "ready-made-detail") {
+  const plan = READY_MADE_PLANS.find(p => p.slug === new URLSearchParams(location.search).get("plan"));
+  if (plan) {
+    const title = `${plan.plotLength}x${plan.plotWidth} ${plan.facing} Facing House Plan (${plan.code}) | UdaanBase`;
+    const url = "https://udaanbase-website.udaanbase.workers.dev/plan.html?plan=" + plan.slug;
+    document.title = title;
+    document.querySelector('link[rel="canonical"]').href = url;
+    for (const [q, v] of [['meta[name="description"]', plan.description], ['meta[property="og:title"]', title], ['meta[property="og:description"]', plan.description], ['meta[property="og:url"]', url]]) document.querySelector(q).content = v;
+  }
+}
 function App() {
   const [activePage, setActivePage] = useState(window.UB_PAGE);
   const [selectedPlanSlug, setSelectedPlanSlug] = useState(new URLSearchParams(location.search).get("plan") || READY_MADE_PLANS[0].slug);

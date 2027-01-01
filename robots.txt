@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://udaanbase-website.udaanbase.workers.dev/sitemap.xml

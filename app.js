@@ -14,8 +14,69 @@ function LucideIcon({ name, className = "w-5 h-5" }) {
   return h("span", { ref, className: "inline-flex items-center justify-center shrink-0" });
 }
 
+function Reveal({ children, delay = 0, className = "" }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(true);
+      return;
+    }
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setShown(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      entries => {
+        if (entries[0] && entries[0].isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return h(
+    "div",
+    {
+      ref,
+      style: delay ? { transitionDelay: `${delay}ms` } : undefined,
+      className: `reveal ${shown ? "in" : ""} ${className}`
+    },
+    children
+  );
+}
+
 function AnimatedPrice({ value, prefix = "₹" }) {
-  return h("span", { className: "tabular-nums" }, prefix, Number(value || 0).toLocaleString("en-IN"));
+  const target = Number(value || 0);
+  const [display, setDisplay] = useState(target);
+  const prevRef = useRef(target);
+  useEffect(() => {
+    const startVal = prevRef.current;
+    if (startVal === target) return;
+    let rafId;
+    const duration = 280;
+    const t0 = performance.now();
+    const tick = now => {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setDisplay(Math.round(startVal + (target - startVal) * eased));
+      if (p < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        prevRef.current = target;
+      }
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      prevRef.current = target;
+    };
+  }, [target]);
+  return h("span", { className: "tabular-nums" }, prefix, display.toLocaleString("en-IN"));
 }
 
 // ========================================================================
@@ -38,6 +99,11 @@ const BRAND_CONFIG = {
     facebookHandle: "@udaanbase",
     youtubeChannel: "Civilian Himmu"
   },
+  teamMembers: [
+    { name: "Himanshu Kumar", phone: "7061570522", display: "+91 7061570522", whatsappUrl: "https://wa.me/917061570522" },
+    { name: "Rupali Kumari", phone: "9263766034", display: "+91 9263766034", whatsappUrl: "https://wa.me/919263766034" },
+    { name: "Kunal Kumar", phone: "7903074104", display: "+91 7903074104", whatsappUrl: "https://wa.me/917903074104" }
+  ],
   coFounders: [
     { name: "Himanshu Kumar", role: "Co-founder" },
     { name: "Rupali Kumari", role: "Co-founder" }
@@ -849,10 +915,22 @@ function App() {
   };
 
   const handleSelectPackageFromHome = id => {
+    if (window.ubShowNavLoader) window.ubShowNavLoader("Opening Calculator…");
     location.href = "custom-plan.html?pkg=" + id;
   };
 
   const navigateTo = (page, slug = null) => {
+    if (window.ubShowNavLoader) {
+      const labels = {
+        "custom-plan": "Opening Calculator…",
+        "ready-made-plans": "Loading Plans…",
+        "ready-made-detail": "Loading Plan Details…",
+        portfolio: "Loading Portfolio…",
+        services: "Loading Services…",
+        contact: "Opening Contact…"
+      };
+      window.ubShowNavLoader(labels[page] || "Opening Page…");
+    }
     const file = page === "home" ? "index" : page === "ready-made-detail" ? "plan" : page;
     location.href = file + ".html" + (slug ? "?plan=" + encodeURIComponent(slug) : "");
   };
@@ -1907,17 +1985,34 @@ function App() {
               h("p", { className: "text-xs text-[#52605A] mt-1" }, "Serving homeowners across India with online house planning.")
             ),
             h(
-              "a",
-              {
-                href: BRAND_CONFIG.contact.whatsappUrl,
-                target: "_blank",
-                rel: "noopener noreferrer",
-                className: "flex items-center gap-3 p-3.5 rounded-xl bg-[#F6F3EC] hover:bg-[#EDE8DC] transition-colors"
-              },
-              h("div", { className: "w-10 h-10 rounded-lg bg-[#1F5E4B] text-white flex items-center justify-center shrink-0" }, h(LucideIcon, { name: "phone", className: "w-4 h-4" })),
-              h("div", null,
-                h("span", { className: "text-[11px] text-[#52605A] block" }, "Primary WhatsApp"),
-                h("strong", { className: "text-sm text-[#12201B]" }, BRAND_CONFIG.contact.whatsappDisplay)
+              "div",
+              { className: "space-y-2.5" },
+              h("span", { className: "text-[11px] font-bold uppercase tracking-wider text-[#52605A] block" }, "Team Members"),
+              BRAND_CONFIG.teamMembers.map(member =>
+                h(
+                  "div",
+                  { key: member.phone, className: "flex items-center justify-between gap-2 p-3 rounded-xl bg-[#F6F3EC]" },
+                  h("div", null,
+                    h("div", { className: "text-sm font-bold text-[#12201B]" }, member.name),
+                    h("a", { href: `tel:+91${member.phone}`, className: "text-xs font-semibold text-[#52605A] hover:text-[#12201B] tabular-nums" }, member.display)
+                  ),
+                  h(
+                    "div",
+                    { className: "flex items-center gap-1.5" },
+                    h("a", {
+                      href: `tel:+91${member.phone}`,
+                      "aria-label": `Call ${member.name}`,
+                      className: "p-2 rounded-lg bg-white border border-[#12201B]/12 text-[#12201B] hover:border-[#12201B]/40"
+                    }, h(LucideIcon, { name: "phone", className: "w-3.5 h-3.5" })),
+                    h("a", {
+                      href: member.whatsappUrl,
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                      "aria-label": `WhatsApp ${member.name}`,
+                      className: "px-2.5 py-1.5 rounded-lg bg-[#1F5E4B] hover:bg-[#174839] text-white text-[11px] font-bold"
+                    }, "WhatsApp")
+                  )
+                )
               )
             ),
             h(
@@ -2061,20 +2156,20 @@ function App() {
           h(
             "div",
             { className: "lg:col-span-7 space-y-5" },
-            h("p", { className: "text-[11px] font-bold uppercase tracking-[0.18em] text-[#D46514]" },
+            h("p", { className: "hero-enter text-[11px] font-bold uppercase tracking-[0.18em] text-[#D46514]" },
               "Residential Architecture · India"
             ),
-            h("h1", { className: "font-display text-4xl sm:text-6xl font-extrabold text-[#12201B] leading-[1.06]" },
+            h("h1", { className: "hero-enter hero-enter-delay-1 font-display text-4xl sm:text-6xl font-extrabold text-[#12201B] leading-[1.06]" },
               "Strong Base.",
               h("br", null),
               h("span", { className: "text-[#1F5E4B]" }, "Limitless Udaan.")
             ),
-            h("p", { className: "text-base sm:text-lg text-[#52605A] max-w-xl leading-relaxed" },
+            h("p", { className: "hero-enter hero-enter-delay-2 text-base sm:text-lg text-[#52605A] max-w-xl leading-relaxed" },
               "Practical, Vastu-conscious 2D floor plans (Ghar ka Naksha), 3D front elevations, and structural drawings crafted for Indian plot sizes."
             ),
             h(
               "div",
-              { className: "flex flex-col sm:flex-row gap-3 pt-1" },
+              { className: "hero-enter hero-enter-delay-2 flex flex-col sm:flex-row gap-3 pt-1" },
               h(
                 "button",
                 {
@@ -2098,7 +2193,7 @@ function App() {
             // Studio Spec Strip
             h(
               "div",
-              { className: "grid grid-cols-3 gap-3 pt-4 border-t border-[#12201B]/12 max-w-lg" },
+              { className: "hero-enter hero-enter-delay-3 grid grid-cols-3 gap-3 pt-4 border-t border-[#12201B]/12 max-w-lg" },
               h("div", null,
                 h("div", { className: "font-display text-xl sm:text-2xl font-extrabold text-[#12201B] tabular-nums" }, `₹${PACKAGES_DATA[0].rate}/sq.ft.`),
                 h("div", { className: "text-[11px] text-[#52605A]" }, "2D Naksha starts")
@@ -2115,7 +2210,7 @@ function App() {
           ),
           h(
             "div",
-            { className: "lg:col-span-5" },
+            { className: "lg:col-span-5 hero-enter hero-enter-delay-2" },
             h(
               "div",
               { className: "studio-card draft-frame rounded-2xl p-2.5 max-w-[380px] mx-auto" },
@@ -2136,43 +2231,47 @@ function App() {
 
       // 2. SWIPEABLE READY-MADE PLANS STRIP (MOBILE-FIRST DISCOVERY)
       h(
-        "section",
-        { className: "py-12 sm:py-16 bg-white border-b border-[#12201B]/10" },
+        Reveal,
+        null,
         h(
-          "div",
-          { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" },
-          h("div", { className: "flex items-end justify-between gap-4 mb-6" },
-            h("div", null,
-              h("span", { className: "text-[11px] font-bold uppercase tracking-widest text-[#D46514]" }, "24-Hour Express Delivery"),
-              h("h2", { className: "font-display text-2xl sm:text-3xl font-extrabold text-[#12201B] mt-0.5" }, "Popular Ready-Made Plans")
-            ),
-            h("button", {
-              type: "button",
-              onClick: () => navigateTo("ready-made-plans"),
-              className: "text-xs font-bold text-[#1F5E4B] hover:underline shrink-0"
-            }, "View all 10 →")
-          ),
+          "section",
+          { className: "py-12 sm:py-16 bg-white border-b border-[#12201B]/10" },
           h(
             "div",
-            { className: "snap-strip" },
-            readyMadeList.slice(0, 6).map(plan =>
-              h(
-                "a",
-                {
-                  key: plan.id,
-                  href: `plan.html?plan=${encodeURIComponent(plan.slug)}`,
-                  className: "snap-item w-[230px] sm:w-[250px] studio-card studio-card-hover rounded-xl overflow-hidden block"
-                },
-                h("div", { className: "relative bg-[#EDE8DC]" },
-                  h(ArchitecturalVisual, { type: "3d", plan, className: "aspect-[4/5]" }),
-                  h("span", { className: "absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#12201B]/90 text-white text-[10px] font-bold" }, plan.facing)
-                ),
-                h("div", { className: "p-3.5" },
-                  h("div", { className: "text-[11px] font-bold text-[#52605A] tabular-nums" }, `${plan.plotLength}×${plan.plotWidth} ft · ${plan.floors}`),
-                  h("div", { className: "font-display text-sm font-bold text-[#12201B] mt-0.5 truncate" }, plan.name),
-                  h("div", { className: "mt-2 flex items-center justify-between text-xs" },
-                    h("span", { className: "font-extrabold text-[#D46514] tabular-nums" }, `From ₹${plan.price2D}`),
-                    h("span", { className: "font-semibold text-[#1F5E4B]" }, "Inspect →")
+            { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" },
+            h("div", { className: "flex items-end justify-between gap-4 mb-6" },
+              h("div", null,
+                h("span", { className: "text-[11px] font-bold uppercase tracking-widest text-[#D46514]" }, "24-Hour Express Delivery"),
+                h("h2", { className: "font-display text-2xl sm:text-3xl font-extrabold text-[#12201B] mt-0.5" }, "Popular Ready-Made Plans")
+              ),
+              h("button", {
+                type: "button",
+                onClick: () => navigateTo("ready-made-plans"),
+                className: "text-xs font-bold text-[#1F5E4B] hover:underline shrink-0"
+              }, "View all 10 →")
+            ),
+            h(
+              "div",
+              { className: "snap-strip" },
+              readyMadeList.slice(0, 6).map(plan =>
+                h(
+                  "a",
+                  {
+                    key: plan.id,
+                    href: `plan.html?plan=${encodeURIComponent(plan.slug)}`,
+                    className: "snap-item w-[230px] sm:w-[250px] studio-card studio-card-hover rounded-xl overflow-hidden block"
+                  },
+                  h("div", { className: "relative bg-[#EDE8DC]" },
+                    h(ArchitecturalVisual, { type: "3d", plan, className: "aspect-[4/5]" }),
+                    h("span", { className: "absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#12201B]/90 text-white text-[10px] font-bold" }, plan.facing)
+                  ),
+                  h("div", { className: "p-3.5" },
+                    h("div", { className: "text-[11px] font-bold text-[#52605A] tabular-nums" }, `${plan.plotLength}×${plan.plotWidth} ft · ${plan.floors}`),
+                    h("div", { className: "font-display text-sm font-bold text-[#12201B] mt-0.5 truncate" }, plan.name),
+                    h("div", { className: "mt-2 flex items-center justify-between text-xs" },
+                      h("span", { className: "font-extrabold text-[#D46514] tabular-nums" }, `From ₹${plan.price2D}`),
+                      h("span", { className: "font-semibold text-[#1F5E4B]" }, "Inspect →")
+                    )
                   )
                 )
               )
@@ -2183,93 +2282,101 @@ function App() {
 
       // 3. INTERACTIVE 2D NAKSHA <-> 3D ELEVATION STUDIO
       h(
-        "section",
-        { className: "py-14 sm:py-20 bg-[#EDE8DC]/60 border-b border-[#12201B]/10" },
+        Reveal,
+        null,
         h(
-          "div",
-          { className: "max-w-5xl mx-auto px-4 sm:px-6 lg:px-8" },
-          h("div", { className: "text-center max-w-xl mx-auto mb-8" },
-            h("span", { className: "text-[11px] font-bold uppercase tracking-widest text-[#D46514]" }, "Interactive Preview"),
-            h("h2", { className: "font-display text-2xl sm:text-4xl font-extrabold text-[#12201B] mt-1" }, "From 2D Naksha to 3D Ghar"),
-            h("div", { className: "mt-4 flex flex-wrap justify-center gap-2" },
-              compareSamples.map((s, idx) =>
-                h("button", {
-                  type: "button",
-                  key: s.id,
-                  onClick: () => setHomeCompareIdx(idx),
-                  className: `px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
-                    homeCompareIdx === idx
-                      ? "bg-[#12201B] text-white border-[#12201B]"
-                      : "bg-white text-[#12201B] border-[#12201B]/15"
-                  }`
-                }, `${s.plotLength}×${s.plotWidth} ${s.facing}`)
+          "section",
+          { className: "py-14 sm:py-20 bg-[#EDE8DC]/60 border-b border-[#12201B]/10" },
+          h(
+            "div",
+            { className: "max-w-5xl mx-auto px-4 sm:px-6 lg:px-8" },
+            h("div", { className: "text-center max-w-xl mx-auto mb-8" },
+              h("span", { className: "text-[11px] font-bold uppercase tracking-widest text-[#D46514]" }, "Interactive Preview"),
+              h("h2", { className: "font-display text-2xl sm:text-4xl font-extrabold text-[#12201B] mt-1" }, "From 2D Naksha to 3D Ghar"),
+              h("div", { className: "mt-4 flex flex-wrap justify-center gap-2" },
+                compareSamples.map((s, idx) =>
+                  h("button", {
+                    type: "button",
+                    key: s.id,
+                    onClick: () => setHomeCompareIdx(idx),
+                    className: `px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                      homeCompareIdx === idx
+                        ? "bg-[#12201B] text-white border-[#12201B]"
+                        : "bg-white text-[#12201B] border-[#12201B]/15"
+                    }`
+                  }, `${s.plotLength}×${s.plotWidth} ${s.facing}`)
+                )
               )
-            )
-          ),
-          h(Compare, { plan: activeSample, title: null })
+            ),
+            h(Compare, { plan: activeSample, title: null })
+          )
         )
       ),
 
       // 4. TWO WAYS TO BUILD
       h(
-        "section",
-        { className: "py-14 sm:py-20 bg-[#F6F3EC] border-b border-[#12201B]/10" },
+        Reveal,
+        null,
         h(
-          "div",
-          { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" },
-          h("div", { className: "max-w-xl mb-10" },
-            h("span", { className: "text-[11px] font-bold uppercase tracking-widest text-[#D46514]" }, "Choose Your Path"),
-            h("h2", { className: "font-display text-2xl sm:text-4xl font-extrabold text-[#12201B] mt-1" }, "Two Ways to Plan Your Home")
-          ),
+          "section",
+          { className: "py-14 sm:py-20 bg-[#F6F3EC] border-b border-[#12201B]/10" },
           h(
             "div",
-            { className: "grid grid-cols-1 md:grid-cols-2 gap-6" },
-            h(
-              "div",
-              { className: "studio-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between" },
-              h("div", null,
-                h("span", { className: "text-[11px] font-bold uppercase tracking-wider text-[#1F5E4B]" }, "Tailored to Your Plot"),
-                h("h3", { className: "font-display text-2xl font-extrabold text-[#12201B] mt-1" }, "Custom House Plan"),
-                h("ul", { className: "mt-4 space-y-2.5 text-sm text-[#52605A]" },
-                  ["Customized for your exact plot dimensions", "Live 3D massing & footprint calculator", "Flexible 2D, 3D & Structural packages", "First 2 revisions free"].map(pt =>
-                    h("li", { key: pt, className: "flex items-center gap-2" },
-                      h(LucideIcon, { name: "check", className: "w-4 h-4 text-[#1F5E4B] shrink-0" }),
-                      h("span", null, pt)
-                    )
-                  )
-                )
-              ),
-              h("button", {
-                type: "button",
-                onClick: () => navigateTo("custom-plan"),
-                className: "mt-7 w-full py-3.5 px-5 rounded-xl bg-[#12201B] hover:bg-[#1F5E4B] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
-              },
-                h("span", null, "Launch Custom Calculator"),
-                h(LucideIcon, { name: "arrow-right", className: "w-4 h-4" })
-              )
+            { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" },
+            h("div", { className: "max-w-xl mb-10" },
+              h("span", { className: "text-[11px] font-bold uppercase tracking-widest text-[#D46514]" }, "Choose Your Path"),
+              h("h2", { className: "font-display text-2xl sm:text-4xl font-extrabold text-[#12201B] mt-1" }, "Two Ways to Plan Your Home")
             ),
             h(
               "div",
-              { className: "studio-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between" },
-              h("div", null,
-                h("span", { className: "text-[11px] font-bold uppercase tracking-wider text-[#D46514]" }, "24-Hour Express Delivery"),
-                h("h3", { className: "font-display text-2xl font-extrabold text-[#12201B] mt-1" }, "Ready-Made House Plans"),
-                h("ul", { className: "mt-4 space-y-2.5 text-sm text-[#52605A]" },
-                  ["Curated Vastu-conscious residential designs", "Transparent fixed prices across 3 options", "Interactive 2D & 3D elevation preview", "Fast WhatsApp ordering within 24 hours"].map(pt =>
-                    h("li", { key: pt, className: "flex items-center gap-2" },
-                      h(LucideIcon, { name: "check", className: "w-4 h-4 text-[#D46514] shrink-0" }),
-                      h("span", null, pt)
+              { className: "grid grid-cols-1 md:grid-cols-2 gap-6" },
+              h(
+                "div",
+                { className: "studio-card studio-card-hover rounded-2xl p-6 sm:p-8 flex flex-col justify-between" },
+                h("div", null,
+                  h("span", { className: "text-[11px] font-bold uppercase tracking-wider text-[#1F5E4B]" }, "Tailored to Your Plot"),
+                  h("h3", { className: "font-display text-2xl font-extrabold text-[#12201B] mt-1" }, "Custom House Plan"),
+                  h("ul", { className: "mt-4 space-y-2.5 text-sm text-[#52605A]" },
+                    ["Customized for your exact plot dimensions", "Live 3D massing & footprint calculator", "Flexible 2D, 3D & Structural packages", "First 2 revisions free"].map(pt =>
+                      h("li", { key: pt, className: "flex items-center gap-2" },
+                        h(LucideIcon, { name: "check", className: "w-4 h-4 text-[#1F5E4B] shrink-0" }),
+                        h("span", null, pt)
+                      )
                     )
                   )
+                ),
+                h("button", {
+                  type: "button",
+                  onClick: () => navigateTo("custom-plan"),
+                  className: "mt-7 w-full py-3.5 px-5 rounded-xl bg-[#12201B] hover:bg-[#1F5E4B] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+                },
+                  h("span", null, "Launch Custom Calculator"),
+                  h(LucideIcon, { name: "arrow-right", className: "w-4 h-4" })
                 )
               ),
-              h("button", {
-                type: "button",
-                onClick: () => navigateTo("ready-made-plans"),
-                className: "mt-7 w-full py-3.5 px-5 rounded-xl bg-[#D46514] hover:bg-[#b8540e] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
-              },
-                h("span", null, "Explore Ready-Made Plans"),
-                h(LucideIcon, { name: "arrow-right", className: "w-4 h-4" })
+              h(
+                "div",
+                { className: "studio-card studio-card-hover rounded-2xl p-6 sm:p-8 flex flex-col justify-between" },
+                h("div", null,
+                  h("span", { className: "text-[11px] font-bold uppercase tracking-wider text-[#D46514]" }, "24-Hour Express Delivery"),
+                  h("h3", { className: "font-display text-2xl font-extrabold text-[#12201B] mt-1" }, "Ready-Made House Plans"),
+                  h("ul", { className: "mt-4 space-y-2.5 text-sm text-[#52605A]" },
+                    ["Curated Vastu-conscious residential designs", "Transparent fixed prices across 3 options", "Interactive 2D & 3D elevation preview", "Fast WhatsApp ordering within 24 hours"].map(pt =>
+                      h("li", { key: pt, className: "flex items-center gap-2" },
+                        h(LucideIcon, { name: "check", className: "w-4 h-4 text-[#D46514] shrink-0" }),
+                        h("span", null, pt)
+                      )
+                    )
+                  )
+                ),
+                h("button", {
+                  type: "button",
+                  onClick: () => navigateTo("ready-made-plans"),
+                  className: "mt-7 w-full py-3.5 px-5 rounded-xl bg-[#D46514] hover:bg-[#b8540e] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+                },
+                  h("span", null, "Explore Ready-Made Plans"),
+                  h(LucideIcon, { name: "arrow-right", className: "w-4 h-4" })
+                )
               )
             )
           )
@@ -2278,57 +2385,61 @@ function App() {
 
       // 5. CUSTOM PACKAGES (ARCHITECTURAL SPEC CARDS)
       h(
-        "section",
-        { className: "py-14 sm:py-20 bg-white" },
+        Reveal,
+        null,
         h(
-          "div",
-          { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" },
-          h("div", { className: "max-w-xl mb-10" },
-            h("span", { className: "text-[11px] font-bold uppercase tracking-widest text-[#D46514]" }, "Transparent Per-Sq.Ft. Rates"),
-            h("h2", { className: "font-display text-2xl sm:text-4xl font-extrabold text-[#12201B] mt-1" }, "Custom Planning Packages")
-          ),
+          "section",
+          { className: "py-14 sm:py-20 bg-white" },
           h(
             "div",
-            { className: "grid grid-cols-1 lg:grid-cols-3 gap-6" },
-            packagesList.map(pkg =>
-              h(
-                "div",
-                {
-                  key: pkg.id,
-                  className: `rounded-2xl p-6 sm:p-7 flex flex-col justify-between border ${
-                    pkg.popular ? "border-2 border-[#D46514] bg-[#F6F3EC]" : "border-[#12201B]/12 bg-[#F6F3EC]/50"
-                  }`
-                },
-                h("div", null,
-                  h("div", { className: "flex items-center justify-between gap-2" },
-                    h("span", { className: "text-[11px] font-bold uppercase tracking-wider text-[#1F5E4B]" }, pkg.badge),
-                    pkg.popular && h("span", { className: "px-2 py-0.5 rounded bg-[#D46514] text-white text-[10px] font-bold uppercase" }, "Most Popular")
-                  ),
-                  h("h3", { className: "font-display text-xl font-extrabold text-[#12201B] mt-2" }, pkg.name),
-                  h("div", { className: "mt-3 flex items-baseline gap-1" },
-                    h("span", { className: "font-display text-4xl font-extrabold text-[#12201B] tabular-nums" }, `₹${pkg.rate}`),
-                    h("span", { className: "text-xs font-bold text-[#52605A]" }, "/ sq.ft.")
-                  ),
-                  h("div", { className: "mt-1.5 text-xs font-semibold text-[#52605A] tabular-nums" },
-                    `Min ₹${pkg.minPrice.toLocaleString("en-IN")} · Max ₹${pkg.maxPrice.toLocaleString("en-IN")} · ${pkg.delivery}`
-                  ),
-                  h("p", { className: "mt-3 text-sm text-[#52605A]" }, pkg.description),
-                  h("ul", { className: "mt-5 space-y-2.5 border-t border-[#12201B]/10 pt-5 text-sm text-[#12201B]" },
-                    pkg.features.map(feat =>
-                      h("li", { key: feat, className: "flex items-start gap-2" },
-                        h(LucideIcon, { name: "check", className: "w-4 h-4 text-[#1F5E4B] mt-0.5 shrink-0" }),
-                        h("span", null, feat)
+            { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" },
+            h("div", { className: "max-w-xl mb-10" },
+              h("span", { className: "text-[11px] font-bold uppercase tracking-widest text-[#D46514]" }, "Transparent Per-Sq.Ft. Rates"),
+              h("h2", { className: "font-display text-2xl sm:text-4xl font-extrabold text-[#12201B] mt-1" }, "Custom Planning Packages")
+            ),
+            h(
+              "div",
+              { className: "grid grid-cols-1 lg:grid-cols-3 gap-6" },
+              packagesList.map(pkg =>
+                h(
+                  "div",
+                  {
+                    key: pkg.id,
+                    className: `studio-card-hover rounded-2xl p-6 sm:p-7 flex flex-col justify-between border ${
+                      pkg.popular ? "border-2 border-[#D46514] bg-[#F6F3EC]" : "border-[#12201B]/12 bg-[#F6F3EC]/50"
+                    }`
+                  },
+                  h("div", null,
+                    h("div", { className: "flex items-center justify-between gap-2" },
+                      h("span", { className: "text-[11px] font-bold uppercase tracking-wider text-[#1F5E4B]" }, pkg.badge),
+                      pkg.popular && h("span", { className: "px-2 py-0.5 rounded bg-[#D46514] text-white text-[10px] font-bold uppercase" }, "Most Popular")
+                    ),
+                    h("h3", { className: "font-display text-xl font-extrabold text-[#12201B] mt-2" }, pkg.name),
+                    h("div", { className: "mt-3 flex items-baseline gap-1" },
+                      h("span", { className: "font-display text-4xl font-extrabold text-[#12201B] tabular-nums" }, `₹${pkg.rate}`),
+                      h("span", { className: "text-xs font-bold text-[#52605A]" }, "/ sq.ft.")
+                    ),
+                    h("div", { className: "mt-1.5 text-xs font-semibold text-[#52605A] tabular-nums" },
+                      `Min ₹${pkg.minPrice.toLocaleString("en-IN")} · Max ₹${pkg.maxPrice.toLocaleString("en-IN")} · ${pkg.delivery}`
+                    ),
+                    h("p", { className: "mt-3 text-sm text-[#52605A]" }, pkg.description),
+                    h("ul", { className: "mt-5 space-y-2.5 border-t border-[#12201B]/10 pt-5 text-sm text-[#12201B]" },
+                      pkg.features.map(feat =>
+                        h("li", { key: feat, className: "flex items-start gap-2" },
+                          h(LucideIcon, { name: "check", className: "w-4 h-4 text-[#1F5E4B] mt-0.5 shrink-0" }),
+                          h("span", null, feat)
+                        )
                       )
                     )
-                  )
-                ),
-                h("button", {
-                  type: "button",
-                  onClick: () => handleSelectPackageFromHome(pkg.id),
-                  className: `mt-7 w-full py-3.5 px-5 rounded-xl font-bold text-sm transition-colors ${
-                    pkg.popular ? "bg-[#D46514] hover:bg-[#b8540e] text-white" : "bg-[#12201B] hover:bg-[#1F5E4B] text-white"
-                  }`
-                }, "Select Package")
+                  ),
+                  h("button", {
+                    type: "button",
+                    onClick: () => handleSelectPackageFromHome(pkg.id),
+                    className: `mt-7 w-full py-3.5 px-5 rounded-xl font-bold text-sm transition-colors ${
+                      pkg.popular ? "bg-[#D46514] hover:bg-[#b8540e] text-white" : "bg-[#12201B] hover:bg-[#1F5E4B] text-white"
+                    }`
+                  }, "Select Package")
+                )
               )
             )
           )
@@ -2375,11 +2486,15 @@ function App() {
             )
           ),
           h("div", null,
-            h("h3", { className: "text-white font-bold text-xs uppercase tracking-wider mb-3" }, "Connect"),
+            h("h3", { className: "text-white font-bold text-xs uppercase tracking-wider mb-3" }, "Team & Connect"),
             h("ul", { className: "space-y-2 text-xs" },
-              h("li", null, h("a", { href: BRAND_CONFIG.contact.whatsappUrl, target: "_blank", rel: "noopener noreferrer", className: "hover:text-white font-semibold" }, `WhatsApp: ${BRAND_CONFIG.contact.whatsappDisplay}`)),
-              h("li", null, h("a", { href: `mailto:${BRAND_CONFIG.contact.email}`, className: "hover:text-white" }, `Email: ${BRAND_CONFIG.contact.email}`)),
-              h("li", { className: "pt-1" }, "Instagram: ", h("span", { className: "text-white" }, BRAND_CONFIG.contact.instagramHandle)),
+              BRAND_CONFIG.teamMembers.map(member =>
+                h("li", { key: member.phone },
+                  h("a", { href: `tel:+91${member.phone}`, className: "hover:text-white font-semibold tabular-nums" }, `${member.name}: ${member.display}`)
+                )
+              ),
+              h("li", { className: "pt-1 border-t border-white/10" }, h("a", { href: `mailto:${BRAND_CONFIG.contact.email}`, className: "hover:text-white" }, `Email: ${BRAND_CONFIG.contact.email}`)),
+              h("li", null, "Instagram: ", h("span", { className: "text-white" }, BRAND_CONFIG.contact.instagramHandle)),
               h("li", null, "YouTube: ", h("span", { className: "text-white" }, BRAND_CONFIG.contact.youtubeChannel))
             )
           )

@@ -1,4 +1,18 @@
-tailwind.config={theme:{extend:{
-fontFamily:{sans:['Hanken Grotesk','sans-serif'],display:['Bricolage Grotesque','sans-serif']},
-borderRadius:{lg:'3px',xl:'4px','2xl':'6px','3xl':'8px'},
-colors:{sky:{100:'#F7F1E3',200:'#F1E7CF',300:'#E9D9B0',400:'#D9BC7A',500:'#EFE6D2',600:'#C9A960'}}}}};
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Hanken Grotesk', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Bricolage Grotesque', 'system-ui', 'sans-serif']
+      },
+      colors: {
+        paper: '#F6F3EC',
+        stone: '#EDE8DC',
+        ink: '#12201B',
+        forest: '#1F5E4B',
+        terracotta: '#D46514',
+        brass: '#B8893A'
+      }
+    }
+  }
+};
